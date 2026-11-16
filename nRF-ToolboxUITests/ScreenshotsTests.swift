@@ -33,7 +33,7 @@ final class ScreenshotsTests: XCTestCase {
             app.buttons["Not now"].firstMatch.tap()
         }
         
-        let scannerButton = app/*@START_MENU_TOKEN@*/.staticTexts["Connect to Device"]/*[[".buttons[\"scannerButton\"].staticTexts",".buttons.staticTexts[\"Connect to Device\"]",".staticTexts[\"Connect to Device\"]"],[[[-1,2],[-1,1],[-1,0]]],[0]]@END_MENU_TOKEN@*/.firstMatch
+        let scannerButton = app.buttons["scannerButton"].firstMatch
         scannerButton.tap()
         
         sleep(sleepTime)

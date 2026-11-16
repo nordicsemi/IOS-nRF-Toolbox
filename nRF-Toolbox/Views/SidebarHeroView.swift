@@ -64,7 +64,7 @@ struct SidebarHeroView: View {
             .buttonStyle(PrimaryCapsuleButtonStyle())
             .padding(.top, 10)
             .padding(.horizontal, 24)
-            .accessibilityIdentifier("heroScanButton")
+            .accessibilityIdentifier("scannerButton")
 
             SilkscreenLabel(text: "Nordic Semiconductor · nRF Toolbox")
                 .padding(.top, 8)

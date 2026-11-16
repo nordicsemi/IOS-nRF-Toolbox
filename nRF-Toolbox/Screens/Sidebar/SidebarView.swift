@@ -61,13 +61,6 @@ struct SidebarView: View {
                 }
             }
             
-            Section("Scanner") {
-                TileLabel(title: "Connect to Device", systemImage: "dot.radiowaves.right")
-                    .padding(.vertical, 2)
-                    .tag(RootNavigationView.MenuCategory.scanner)
-                    .accessibilityIdentifier("scannerButton")
-            }
-            
             NRFCloudSection(showProjectSheet: $showCloudProjectSheet)
             
             Section {
