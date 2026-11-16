@@ -66,15 +66,28 @@ struct ChipGlyph: View {
     let tint: Color
     var size: CGFloat = 30
     var scale: CGFloat = 0.5
+    var crossfadeSymbol: String?
+
+    init(image: Image, tint: Color, size: CGFloat = 30, scale: CGFloat = 0.5) {
+        self.image = image
+        self.tint = tint
+        self.size = size
+        self.scale = scale
+        self.crossfadeSymbol = nil
+    }
+
+    init(crossfadeSymbol: String, tint: Color, size: CGFloat = 30, scale: CGFloat = 0.5) {
+        self.image = Image(systemName: crossfadeSymbol)
+        self.tint = tint
+        self.size = size
+        self.scale = scale
+        self.crossfadeSymbol = crossfadeSymbol
+    }
 
     var body: some View {
         let light = tint.mix(with: .white, by: 0.35)
-        image
-            .resizable()
-            .scaledToFit()
-            .fontWeight(.semibold)
+        glyph
             .foregroundStyle(LinearGradient(colors: [light, tint], startPoint: .top, endPoint: .bottom))
-            .frame(width: size * scale, height: size * scale)
             .frame(width: size, height: size)
             .background {
                 RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
@@ -95,6 +108,30 @@ struct ChipGlyph: View {
                     .frame(width: size + max(2, size * 0.09) * 2, height: size)
             }
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var glyph: some View {
+        if let crossfadeSymbol {
+            ZStack {
+                Image(systemName: crossfadeSymbol)
+                    .resizable()
+                    .scaledToFit()
+                    .fontWeight(.semibold)
+                    .id(crossfadeSymbol)
+                    .transition(.asymmetric(
+                        insertion: .opacity.combined(with: .scale(scale: 0.88)).animation(.smooth(duration: 0.25).delay(0.16)),
+                        removal: .opacity.animation(.easeOut(duration: 0.14))
+                    ))
+            }
+            .frame(width: size * scale, height: size * scale)
+        } else {
+            image
+                .resizable()
+                .scaledToFit()
+                .fontWeight(.semibold)
+                .frame(width: size * scale, height: size * scale)
+        }
     }
 }
 

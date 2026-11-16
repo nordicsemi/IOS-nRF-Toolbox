@@ -72,7 +72,7 @@ struct AnalyticsPermissionSwitchDialog: View {
     @ViewBuilder
     private var statusCard: some View {
         VStack(spacing: 0) {
-            Toggle(isOn: $isEnabled) {
+            Toggle(isOn: $isEnabled.animation(.smooth(duration: 0.4))) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(AnalyticsString.toggleTitle.rawValue)
                         .font(.body.weight(.semibold))

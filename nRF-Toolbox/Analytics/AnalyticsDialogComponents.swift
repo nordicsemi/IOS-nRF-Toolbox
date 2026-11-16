@@ -31,8 +31,7 @@ struct AnalyticsHeroHeader: View {
                     .opacity(0.7)
                     .mask(RadialGradient(colors: [.white, .clear], center: .center, startRadius: 30, endRadius: 90))
 
-                ChipGlyph(image: Image(systemName: icon), tint: tint, size: 76, scale: 0.46)
-                    .contentTransition(.symbolEffect(.replace))
+                ChipGlyph(crossfadeSymbol: icon, tint: tint, size: 76, scale: 0.46)
                     .shadow(color: tint.opacity(0.55), radius: 16)
             }
             .frame(height: 140)
@@ -51,6 +50,7 @@ struct AnalyticsHeroHeader: View {
 
             SilkscreenLabel(text: "Anonymous · Opt-in · Firebase")
         }
+        .animation(.smooth(duration: 0.4), value: icon)
     }
 }
 
