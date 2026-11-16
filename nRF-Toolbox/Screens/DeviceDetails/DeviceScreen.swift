@@ -35,10 +35,11 @@ struct DeviceScreen: View {
         @Bindable var deviceViewModel = deviceViewModel
         @Bindable var crashes = crashes
         List {
+            Group {
             Section {
                 DeviceHeroView()
                     .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
             }
             
             switch deviceViewModel.screenState {
@@ -61,9 +62,9 @@ struct DeviceScreen: View {
                             reconnect()
                         } label: {
                             Label("Reconnect", systemImage: "arrow.clockwise")
-                                .font(.body.weight(.semibold))
                         }
-                        .centered()
+                        .buttonStyle(PrimaryCapsuleButtonStyle())
+                        .floatingActionRow()
                         .accessibilityIdentifier("reconnect_button")
                         .logAppearance("Reconnect button", log)
                     }
@@ -78,12 +79,8 @@ struct DeviceScreen: View {
                     .logAppearance("ServiceDiscoveryErrorView", log)
                 
                 Section {
-                    Button("Disconnect", role: .destructive) {
-                        disconnect()
-                    }
-                    .centered()
-                    .accessibilityIdentifier("disconnect_button")
-                    .logAppearance("Disconnect button (discovery failed)", log)
+                    disconnectButton
+                        .logAppearance("Disconnect button (discovery failed)", log)
                 }
             case .ready:
                 deviceViewModel.supportedServiceViews(afterObservability: crashesSection)
@@ -129,12 +126,8 @@ struct DeviceScreen: View {
                     case .connected where !deviceViewModel.isInitialized:
                         connectionProgress
                     case .connected:
-                        Button("Disconnect", role: .destructive) {
-                            disconnect()
-                        }
-                        .centered()
-                        .accessibilityIdentifier("disconnect_button")
-                        .logAppearance("Disconnect button", log)
+                        disconnectButton
+                            .logAppearance("Disconnect button", log)
                     case .error(let error):
                         Label(error.localizedDescription, systemImage: "exclamationmark.circle.fill")
                             .foregroundStyle(Color.nordicRed)
@@ -149,10 +142,12 @@ struct DeviceScreen: View {
         }
         .onDisappear {
             log.debug("DeviceScreen.onDisappear()")
+            }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
-        .navigationTitle(deviceViewModel.device.name ?? "Unnamed")
-        .navigationBarTitleDisplayMode(.inline)
+        .oceanScreen(glow: ServiceAppearance(services: deviceViewModel.device.services).color)
+        .oceanNavigationTitle(deviceViewModel.device.name ?? "Unnamed", systemImage: ServiceAppearance(services: deviceViewModel.device.services).symbol, tint: ServiceAppearance(services: deviceViewModel.device.services).color.mix(with: .white, by: 0.3))
         .animation(.smooth, value: deviceViewModel.isInitialized)
         .sensoryFeedback(.success, trigger: deviceViewModel.isInitialized) { _, new in new }
         .task(id: crashLoadTrigger) {
@@ -180,14 +175,14 @@ struct DeviceScreen: View {
             NavigationStack {
                 CrashDetailScreen(crash: crash)
             }
-            .presentationDragIndicator(.visible)
+            .oceanSheet()
         }
         .sheet(isPresented: $deviceViewModel.showDeviceSheet) {
             NavigationStack {
                 InspectorScreen(deviceViewModel.device)
                     .navigationBarTitleDisplayMode(.inline)
             }
-            .presentationDragIndicator(.visible)
+            .oceanSheet()
         }
         .onChange(of: connectedDevicesViewModel.connectedDevices) {
             guard connectedDevicesViewModel.connectedDevices.firstIndex(where: \.id, equals: deviceViewModel.device.id) == nil else { return }
@@ -236,6 +231,17 @@ struct DeviceScreen: View {
         CrashLoadTrigger(identifiers: baseIdentifiers.compactMap { $0 },
                          isConnected: deviceViewModel.device.status.hashValue == Device.Status.connected.hashValue
                              && deviceViewModel.isInitialized)
+    }
+    
+    private var disconnectButton: some View {
+        Button(role: .destructive) {
+            disconnect()
+        } label: {
+            Label("Disconnect", systemImage: "xmark.circle.fill")
+        }
+        .buttonStyle(GlassCapsuleButtonStyle(tint: .nordicRed))
+        .floatingActionRow()
+        .accessibilityIdentifier("disconnect_button")
     }
     
     // MARK: connectionProgress

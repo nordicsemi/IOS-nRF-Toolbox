@@ -52,11 +52,12 @@ struct DeviceInformationCharacteristicView: View {
         LabeledContent {
             Text(characteristic.value)
                 .font(.callout.monospaced())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.nordicGlow)
                 .lineLimit(1)
                 .textSelection(.enabled)
         } label: {
             Text(characteristic.name)
+                .foregroundStyle(.white)
         }
     }
 }

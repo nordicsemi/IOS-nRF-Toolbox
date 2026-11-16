@@ -26,7 +26,7 @@ struct LogsPreviewScreen: View {
             HStack {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                     
                     TextField("Search logs", text: $viewModel.searchText, prompt: Text("Search logs..."))
                         .focused($isFocused)
@@ -38,14 +38,19 @@ struct LogsPreviewScreen: View {
                             viewModel.searchText = ""
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(Color.inkFaint)
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
-                .background(Capsule(style: .continuous).fill(Color(.tertiarySystemFill)))
+                .foregroundStyle(.white)
+                .background {
+                    Capsule(style: .continuous)
+                        .fill(Color.glassFill)
+                        .overlay(Capsule(style: .continuous).strokeBorder(Color.glassStroke, lineWidth: 0.75))
+                }
                 
                 Picker("Color", selection: $viewModel.selectedLogLevel, content: {
                     ForEach(LogLevel.allCases) { log in
@@ -62,10 +67,18 @@ struct LogsPreviewScreen: View {
                         scrollPosition.scrollTo(edge: .bottom)
                     }
                 } label: {
-                    Image(systemName: followLatest ? "arrow.down.to.line.circle.fill" : "arrow.down.to.line.circle")
-                        .font(.title2)
-                        .frame(width: 28, height: 28)
+                    Image(systemName: "arrow.down.to.line")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(followLatest ? Color.white : Color.inkMuted)
+                        .frame(width: 38, height: 38)
+                        .background {
+                            Circle()
+                                .fill(followLatest ? Color.nordicBlue.opacity(0.5) : Color.glassFill)
+                                .overlay(Circle().strokeBorder(Color.glassStroke, lineWidth: 0.75))
+                        }
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Follow latest")
             }
             .padding(.horizontal)
             .padding(.vertical, 8)
@@ -74,7 +87,7 @@ struct LogsPreviewScreen: View {
                 let firstID = logs.first?.id
                 let lastID = logs.last?.id
                 ScrollView {
-                    LazyVStack {
+                    LazyVStack(spacing: 0) {
                         ForEach(logs, id: \.id) { log in
                             LogItem(log: log)
                                 .padding(.vertical, 10)
@@ -91,6 +104,9 @@ struct LogsPreviewScreen: View {
                         }
                     }
                     .scrollTargetLayout()
+                    .glassCard()
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 16)
                 }
                 .onAppear {
                     scrollPosition.scrollTo(edge: .bottom)
@@ -118,6 +134,7 @@ struct LogsPreviewScreen: View {
                 }
             }
         }
+        .background(OceanBackground())
     }
 }
 
@@ -130,7 +147,7 @@ private struct LoadingListContainer<Data, Content: View>: View {
         if let data = data {
             if data.isEmpty {
                 Text("No records")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .padding()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -146,9 +163,10 @@ private struct LoadingListContainer<Data, Content: View>: View {
 
 private struct Separator: View {
     var body: some View {
-        Divider()
+        Rectangle()
+            .fill(Color.glassStroke)
+            .frame(height: 0.5)
             .padding(.leading, 16)
-            .background(Color(.systemGray5))
     }
 }
 
@@ -157,19 +175,28 @@ private struct LogItem: View {
     let log: LogItemDomain
     
     var body: some View {
-        VStack(alignment: .leading) {
-            HStack {
-                Text(log.displayDate)
-                    .font(.system(.caption2, design: .monospaced))
-                
-                Spacer()
-                
-                LogLevelItem(level: log.logLevel)
-            }
+        HStack(alignment: .top, spacing: 10) {
+            Capsule()
+                .fill(log.logLevel.color)
+                .frame(width: 3)
+                .shadow(color: log.logLevel.color.opacity(0.6), radius: 3)
             
-            Text(log.value)
-                .foregroundColor(log.logLevel.color)
-                .font(.system(.footnote, design: .monospaced))
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(log.displayDate)
+                        .font(.system(.caption2, design: .monospaced))
+                        .foregroundStyle(Color.inkFaint)
+                    
+                    Spacer()
+                    
+                    LogLevelItem(level: log.logLevel)
+                }
+                
+                Text(log.value)
+                    .foregroundStyle(log.logLevel.color.mix(with: .white, by: 0.25))
+                    .font(.system(.footnote, design: .monospaced))
+                    .textSelection(.enabled)
+            }
         }
     }
 }
@@ -179,11 +206,16 @@ private struct LogLevelItem: View {
     let level: LogLevel
     
     var body: some View {
-        Text(level.name)
-            .foregroundColor(Color.white)
-            .font(.system(.caption2, design: .monospaced))
+        Text(level.name.uppercased())
+            .foregroundStyle(level.color.mix(with: .white, by: 0.35))
+            .font(.system(size: 10, weight: .bold, design: .monospaced))
+            .tracking(0.6)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Capsule(style: .continuous).fill(level.color))
+            .background {
+                Capsule(style: .continuous)
+                    .fill(level.color.opacity(0.2))
+                    .overlay(Capsule(style: .continuous).strokeBorder(level.color.opacity(0.45), lineWidth: 0.75))
+            }
     }
 }

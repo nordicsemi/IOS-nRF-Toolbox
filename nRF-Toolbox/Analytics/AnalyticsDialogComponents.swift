@@ -21,25 +21,35 @@ struct AnalyticsHeroHeader: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(tint.opacity(0.12))
+                    .fill(RadialGradient(colors: [tint.opacity(0.5), .clear], center: .center, startRadius: 4, endRadius: 80))
+                    .frame(width: 170, height: 170)
+                    .blur(radius: 10)
 
-                Image(systemName: icon)
-                    .font(.system(size: 34, weight: .semibold))
-                    .foregroundStyle(tint)
+                GlowCurveView(values: [0.2, 0.35, 0.3, 0.55, 0.5, 0.75, 0.68, 0.9], range: 0...1, tint: tint.mix(with: .nordicGlow, by: 0.4), lineWidth: 2.5)
+                    .frame(width: 170, height: 70)
+                    .offset(y: 34)
+                    .opacity(0.7)
+                    .mask(RadialGradient(colors: [.white, .clear], center: .center, startRadius: 30, endRadius: 90))
+
+                ChipGlyph(image: Image(systemName: icon), tint: tint, size: 76, scale: 0.46)
                     .contentTransition(.symbolEffect(.replace))
+                    .shadow(color: tint.opacity(0.55), radius: 16)
             }
-            .frame(width: 84, height: 84)
+            .frame(height: 140)
 
             VStack(spacing: 8) {
                 Text(title)
-                    .font(.title2.weight(.bold))
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
 
                 Text(subtitle)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .multilineTextAlignment(.center)
             }
+
+            SilkscreenLabel(text: "Anonymous · Opt-in · Firebase")
         }
     }
 }
@@ -52,7 +62,7 @@ struct AnalyticsInfoCards: View {
         VStack(spacing: 12) {
             AnalyticsInfoCard(
                 icon: "hand.tap.fill",
-                tint: .accentColor,
+                tint: .nordicBlue,
                 title: AnalyticsString.collectTitle.rawValue,
                 message: AnalyticsString.collectBody.rawValue
             )
@@ -85,22 +95,16 @@ struct AnalyticsInfoCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(tint.opacity(0.16))
-                )
+            IconTile(systemName: icon, tint: tint, size: 36)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
 
                 Text(message)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -116,10 +120,16 @@ struct AnalyticsInfoCard: View {
 extension View {
 
     func analyticsCardBackground() -> some View {
-        background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(uiColor: .secondarySystemGroupedBackground))
-        )
+        glassCard()
+    }
+
+    func analyticsDialogBackground() -> some View {
+        background(OceanBackground())
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .presentationBackground {
+                OceanBackground(showsTraces: false)
+            }
+            .presentationCornerRadius(34)
     }
 }
 
@@ -127,27 +137,16 @@ extension View {
 
 struct AnalyticsFilledButtonStyle: ButtonStyle {
 
-    var background: Color = .accentColor
+    var background: Color = .nordicBlue
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(background.gradient)
-            )
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+        PrimaryCapsuleButtonStyle(tint: background).makeBody(configuration: configuration)
     }
 }
 
 struct AnalyticsPlainButtonStyle: ButtonStyle {
 
-    var foreground: Color = .secondary
+    var foreground: Color = .inkMuted
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -172,8 +171,11 @@ struct AnalyticsActionBar<Content: View>: View {
             content
         }
         .padding(.horizontal, 20)
-        .padding(.top, 16)
+        .padding(.top, 20)
         .padding(.bottom, 8)
-        .background(.bar)
+        .background {
+            LinearGradient(colors: [Color.oceanShallow.opacity(0), Color.oceanShallow.opacity(0.92), Color.oceanShallow], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+        }
     }
 }

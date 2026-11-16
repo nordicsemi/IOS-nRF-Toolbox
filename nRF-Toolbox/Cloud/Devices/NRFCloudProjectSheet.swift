@@ -23,12 +23,20 @@ struct NRFCloudProjectSheet: View {
     
     var body: some View {
         List {
-            header
-            organizationSection
-            projectsSection
-            errorSection
+            Group {
+                header
+                organizationSection
+                projectsSection
+                errorSection
+            }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
+        .oceanScreen()
+        .presentationBackground {
+            OceanBackground(showsTraces: false)
+        }
+        .presentationCornerRadius(34)
         .sensoryFeedback(.selection, trigger: project)
         .navigationTitle("nRF Cloud")
         .navigationBarTitleDisplayMode(.inline)
@@ -97,7 +105,7 @@ struct NRFCloudProjectSheet: View {
                     Label {
                         Text(organizationName ?? (cloud.isLoadingProjects ? "Loading…" : "No organization"))
                             .font(.body.weight(.medium))
-                            .foregroundStyle(organizationName == nil ? .secondary : .primary)
+                            .foregroundStyle(organizationName == nil ? Color.inkMuted : Color.white)
                     } icon: {
                         GlyphTile(appearance: ServiceAppearance(symbol: "building.2.fill", color: .nordicBlueslate), size: 40)
                     }
@@ -107,7 +115,7 @@ struct NRFCloudProjectSheet: View {
                     if cloud.organizations.count > 1 {
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.inkMuted)
                     }
                 }
                 .contentShape(Rectangle())
@@ -124,10 +132,10 @@ struct NRFCloudProjectSheet: View {
                 VStack(spacing: 8) {
                     Image(systemName: "tray.fill")
                         .font(.system(size: 28))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Color.inkFaint)
                     Text("No projects in this organization")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)

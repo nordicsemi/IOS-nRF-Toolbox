@@ -37,10 +37,10 @@ struct UARTPresetsMainView: View {
                 } label: {
                     Image(systemName: "trash")
                         .frame(size: Constant.ButtonSize)
+                        .padding(8)
                 }
                 .disabled(viewModel.selectedPresets == .none)
-                .buttonStyle(.bordered)
-                .tint(Color.nordicRed)
+                .buttonStyle(GlassCircleButtonStyle(tint: .nordicRed))
                 
                 Button {
                     newPresetsName = ""
@@ -48,23 +48,31 @@ struct UARTPresetsMainView: View {
                 } label: {
                     Image(systemName: "plus")
                         .frame(size: Constant.ButtonSize)
+                        .padding(8)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(GlassCircleButtonStyle())
                 
                 Button {
                     showFileImporter = true
                 } label: {
                     Image(systemName: "square.and.arrow.down")
                         .frame(size: Constant.ButtonSize)
+                        .padding(8)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(GlassCircleButtonStyle())
             }
             
             UARTPresetControlView(viewModel.selectedPresets)
                 .disabled(viewModel.selectedPresets == .none)
         } label: {
-            Label("Presets", systemImage: "square.grid.3x3.fill")
-                .font(.headline)
+            HStack(spacing: 10) {
+                IconTile(systemName: "square.grid.3x3.fill", tint: .nordicBlue, size: 26)
+                Text("Presets")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                Spacer()
+                SilkscreenLabel(text: "Macros")
+            }
         }
         .onChange(of: viewModel.selectedPresets) { _, newValue in
             if (newValue != .none) {

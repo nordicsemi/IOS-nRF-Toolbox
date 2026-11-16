@@ -7,9 +7,10 @@ struct ServiceAppearance: Equatable {
     let symbol: String
     let color: Color
     var asset: String?
+    var code: String?
 
     static let generic = ServiceAppearance(symbol: "cpu", color: .nordicLake)
-    static let multi = ServiceAppearance(symbol: "square.stack.3d.up.fill", color: .nordicBlueslate)
+    static let multi = ServiceAppearance(symbol: "square.stack.3d.up.fill", color: .nordicBlueslate.mix(with: .nordicBlue, by: 0.55))
 
     var image: Image {
         if let asset {
@@ -22,42 +23,43 @@ struct ServiceAppearance: Equatable {
         [color, color.mix(with: .nordicBlueslate, by: 0.45), color.mix(with: .white, by: 0.25)]
     }
 
-    init(symbol: String, color: Color, asset: String? = nil) {
+    init(symbol: String, color: Color, asset: String? = nil, code: String? = nil) {
         self.symbol = symbol
         self.color = color
         self.asset = asset
+        self.code = code
     }
 
     init(_ viewModel: any SupportedServiceViewModel) {
         switch viewModel {
         case is HeartRateViewModel:
-            self.init(symbol: "heart.fill", color: .red)
+            self.init(symbol: "heart.fill", color: .red, code: "0x180D")
         case is BatteryViewModel:
-            self.init(symbol: "battery.75percent", color: .green)
+            self.init(symbol: "battery.75percent", color: .green, code: "0x180F")
         case is BloodPressureViewModel:
-            self.init(symbol: "drop.fill", color: .purple)
+            self.init(symbol: "drop.fill", color: .purple, code: "0x1810")
         case is CuffPressureViewModel:
-            self.init(symbol: "gauge.with.dots.needle.67percent", color: .pink)
+            self.init(symbol: "gauge.with.dots.needle.67percent", color: .pink, code: "0x2A36")
         case is GlucoseViewModel:
-            self.init(symbol: "syringe.fill", color: .orange)
+            self.init(symbol: "syringe.fill", color: .orange, code: "0x1808")
         case is CGMSViewModel:
-            self.init(symbol: "waveform.path", color: .yellow)
+            self.init(symbol: "waveform.path", color: .yellow, code: "0x181F")
         case is HealthThermometerViewModel:
-            self.init(symbol: "medical.thermometer.fill", color: .indigo)
+            self.init(symbol: "medical.thermometer.fill", color: .indigo, code: "0x1809")
         case is CyclingServiceViewModel:
-            self.init(symbol: "figure.outdoor.cycle", color: .green)
+            self.init(symbol: "figure.outdoor.cycle", color: .green, code: "0x1816")
         case is RunningServiceViewModel:
-            self.init(symbol: "figure.run", color: .cyan)
+            self.init(symbol: "figure.run", color: .cyan, code: "0x1814")
         case is BlinkyViewModel:
-            self.init(symbol: "lightbulb.max.fill", color: .nordicSun)
+            self.init(symbol: "lightbulb.max.fill", color: .nordicSun, code: "LBS")
         case is QuickStartViewModel:
-            self.init(symbol: "bolt.fill", color: .nordicPower, asset: "QuickStart")
+            self.init(symbol: "bolt.fill", color: .nordicPower, asset: "QuickStart", code: "QSS")
         case is ThroughputViewModel:
-            self.init(symbol: "gauge.with.needle.fill", color: .nordicLake)
+            self.init(symbol: "gauge.with.needle.fill", color: .nordicLake, code: "TPS")
         case is UARTViewModel:
-            self.init(symbol: "text.bubble.fill", color: .nordicBlue)
+            self.init(symbol: "text.bubble.fill", color: .nordicBlue, code: "NUS")
         case is ObservabilityViewModel:
-            self.init(symbol: "waveform.path.ecg", color: .nordicBlueslate)
+            self.init(symbol: "waveform.path.ecg", color: .nordicBlueslate.mix(with: .nordicBlue, by: 0.5), code: "MDS")
         default:
             self = .generic
         }
@@ -65,19 +67,19 @@ struct ServiceAppearance: Equatable {
 
     init(service: Service) {
         switch service {
-        case .heartRate: self.init(symbol: "heart.fill", color: .red)
-        case .runningSpeedAndCadence: self.init(symbol: "figure.run", color: .cyan)
-        case .cyclingSpeedAndCadence: self.init(symbol: "figure.outdoor.cycle", color: .green)
-        case .batteryService: self.init(symbol: "battery.75percent", color: .green)
-        case .bloodPressure: self.init(symbol: "drop.fill", color: .purple)
-        case .glucose: self.init(symbol: "syringe.fill", color: .orange)
-        case .continuousGlucoseMonitoring: self.init(symbol: "waveform.path", color: .yellow)
-        case .healthThermometer: self.init(symbol: "medical.thermometer.fill", color: .indigo)
-        case .nordicsemiLedAndButton: self.init(symbol: "lightbulb.max.fill", color: .nordicSun)
-        case .throughputService: self.init(symbol: "gauge.with.needle.fill", color: .nordicLake)
-        case .nordicsemiUART: self.init(symbol: "text.bubble.fill", color: .nordicBlue)
-        case .quickStartService: self.init(symbol: "bolt.fill", color: .nordicPower, asset: "QuickStart")
-        case .memfaultMDS: self.init(symbol: "waveform.path.ecg", color: .nordicBlueslate)
+        case .heartRate: self.init(symbol: "heart.fill", color: .red, code: "0x180D")
+        case .runningSpeedAndCadence: self.init(symbol: "figure.run", color: .cyan, code: "0x1814")
+        case .cyclingSpeedAndCadence: self.init(symbol: "figure.outdoor.cycle", color: .green, code: "0x1816")
+        case .batteryService: self.init(symbol: "battery.75percent", color: .green, code: "0x180F")
+        case .bloodPressure: self.init(symbol: "drop.fill", color: .purple, code: "0x1810")
+        case .glucose: self.init(symbol: "syringe.fill", color: .orange, code: "0x1808")
+        case .continuousGlucoseMonitoring: self.init(symbol: "waveform.path", color: .yellow, code: "0x181F")
+        case .healthThermometer: self.init(symbol: "medical.thermometer.fill", color: .indigo, code: "0x1809")
+        case .nordicsemiLedAndButton: self.init(symbol: "lightbulb.max.fill", color: .nordicSun, code: "LBS")
+        case .throughputService: self.init(symbol: "gauge.with.needle.fill", color: .nordicLake, code: "TPS")
+        case .nordicsemiUART: self.init(symbol: "text.bubble.fill", color: .nordicBlue, code: "NUS")
+        case .quickStartService: self.init(symbol: "bolt.fill", color: .nordicPower, asset: "QuickStart", code: "QSS")
+        case .memfaultMDS: self.init(symbol: "waveform.path.ecg", color: .nordicBlueslate.mix(with: .nordicBlue, by: 0.5), code: "MDS")
         default: self = .generic
         }
     }
@@ -100,29 +102,7 @@ struct GlyphTile: View {
     var size: CGFloat = 36
 
     var body: some View {
-        appearance.image
-            .resizable()
-            .scaledToFit()
-            .fontWeight(.semibold)
-            .foregroundStyle(.white)
-            .frame(width: size * 0.52, height: size * 0.52)
-            .frame(width: size, height: size)
-            .background {
-                RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [appearance.color.mix(with: .white, by: 0.18), appearance.color.mix(with: .black, by: 0.12)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                            .strokeBorder(.white.opacity(0.25), lineWidth: 0.5)
-                    }
-            }
-            .shadow(color: appearance.color.opacity(0.35), radius: size * 0.12, y: size * 0.06)
-            .accessibilityHidden(true)
+        ChipGlyph(image: appearance.image, tint: appearance.color, size: size, scale: 0.5)
     }
 }
 
@@ -141,10 +121,14 @@ struct ServiceChip: View {
                 .lineLimit(1)
         }
         .font(.caption2.weight(.semibold))
-        .foregroundStyle(appearance.color.mix(with: .primary, by: 0.15))
+        .foregroundStyle(appearance.color.mix(with: .white, by: 0.35))
         .padding(.horizontal, 7)
         .padding(.vertical, 3)
-        .background(Capsule(style: .continuous).fill(appearance.color.opacity(0.14)))
+        .background {
+            Capsule(style: .continuous)
+                .fill(appearance.color.opacity(0.16))
+                .overlay(Capsule(style: .continuous).strokeBorder(appearance.color.opacity(0.3), lineWidth: 0.5))
+        }
     }
 }
 
@@ -158,13 +142,15 @@ struct ServiceSectionHeader: View {
             appearance.image
                 .resizable()
                 .scaledToFit()
-                .frame(width: 13, height: 13)
-                .foregroundStyle(.white)
-                .frame(width: 22, height: 22)
-                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(appearance.color.gradient))
+                .frame(width: 14, height: 14)
+                .foregroundStyle(appearance.color.mix(with: .white, by: 0.3))
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(.white)
+            Spacer(minLength: 8)
+            if let code = appearance.code {
+                SilkscreenLabel(text: code)
+            }
         }
         .textCase(nil)
         .padding(.bottom, 2)

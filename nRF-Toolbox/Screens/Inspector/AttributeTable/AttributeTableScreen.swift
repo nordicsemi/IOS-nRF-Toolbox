@@ -50,6 +50,7 @@ struct AttributeTableView: View {
     
     var body: some View {
         List {
+            Group {
             if let attributeTable, attributeTable.services.hasItems {
                 AttributeList(attributeTable)
             } else {
@@ -61,14 +62,17 @@ struct AttributeTableView: View {
             Section("Troubleshooting") {
                 Label {
                     Text("If you can't find your service, turn off and on Bluetooth from Settings (not Control Center).")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                         .font(.footnote)
                 } icon: {
                     IconTile(systemName: "exclamationmark.magnifyingglass", tint: .nordicMiddleGrey)
                 }
             }
+            }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
+        .oceanScreen()
     }
 }
 

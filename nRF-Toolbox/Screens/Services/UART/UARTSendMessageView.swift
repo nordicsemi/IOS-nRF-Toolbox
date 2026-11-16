@@ -9,12 +9,22 @@ struct UARTSendMessageView: View {
     var body: some View {
         @Bindable var bindableVM = viewModel
         HStack(spacing: 8) {
-            TextField("UART Message", text: $bindableVM.newMessage, prompt: Text("Write new message here"))
-                .focused($isFocused)
-                .submitLabel(.send)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(Capsule(style: .continuous).fill(Color(uiColor: .tertiarySystemFill)))
+            HStack(spacing: 8) {
+                SilkscreenLabel(text: "TX", tint: .nordicGlow)
+                TextField("UART Message", text: $bindableVM.newMessage, prompt: Text("Write new message here").foregroundStyle(Color.inkFaint))
+                    .font(.body.monospaced())
+                    .foregroundStyle(.white)
+                    .focused($isFocused)
+                    .submitLabel(.send)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 11)
+            .background {
+                Capsule(style: .continuous)
+                    .fill(Color.white.opacity(0.07))
+                    .overlay(Capsule(style: .continuous).strokeBorder(isFocused ? Color.nordicGlow.opacity(0.5) : Color.glassStroke, lineWidth: 0.75))
+            }
+            .animation(.easeOut(duration: 0.2), value: isFocused)
             
             Button {
                 viewModel.sendMessage()
@@ -22,8 +32,12 @@ struct UARTSendMessageView: View {
                 Image(systemName: "arrow.up")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(Color.accentColor))
+                    .frame(width: 38, height: 38)
+                    .background {
+                        Circle()
+                            .fill(LinearGradient(colors: [Color.nordicGlow, Color.nordicBlue], startPoint: .top, endPoint: .bottom))
+                            .shadow(color: Color.nordicBlue.opacity(0.6), radius: 8)
+                    }
             }
             .buttonStyle(.plain)
             .opacity(viewModel.newMessage.isEmpty ? 0.4 : 1)

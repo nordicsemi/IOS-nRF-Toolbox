@@ -37,8 +37,10 @@ struct PeripheralScannerScreen: View {
                 StateViews.Unauthorized()
             }
         }
-        .navigationTitle("Scanner")
-        .navigationBarTitleDisplayMode(.large)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(OceanBackground())
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .oceanNavigationTitle("Scanner", systemImage: "dot.radiowaves.left.and.right")
         .refreshable {
             viewModel.refresh()
             await cloud.refresh()

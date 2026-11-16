@@ -23,7 +23,7 @@ struct AnalyticsPermissionRequestDialog: View {
             VStack(spacing: 28) {
                 AnalyticsHeroHeader(
                     icon: "chart.line.uptrend.xyaxis",
-                    tint: .accentColor,
+                    tint: .nordicBlue,
                     title: AnalyticsString.title.rawValue,
                     subtitle: AnalyticsString.subtitle.rawValue
                 )
@@ -40,6 +40,7 @@ struct AnalyticsPermissionRequestDialog: View {
             actions
         }
         .toolbar(.hidden, for: .navigationBar)
+        .analyticsDialogBackground()
         .onDisappear {
             if NordicAnalytics.needsPermission() {
                 NordicAnalytics.setAnalyticsEnabled(false)
@@ -66,7 +67,7 @@ struct AnalyticsPermissionRequestDialog: View {
 
             Text(AnalyticsString.footnote.rawValue)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.inkFaint)
                 .multilineTextAlignment(.center)
         }
     }

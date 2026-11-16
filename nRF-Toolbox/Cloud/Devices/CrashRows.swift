@@ -24,7 +24,7 @@ struct ReportRow: View {
                 if let date {
                     Text(date.formatted(.relative(presentation: .named)))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                 }
                 if let release {
                     VersionChip(text: "v\(release)")
@@ -51,7 +51,7 @@ struct CrashRow: View {
                 
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Color.inkFaint)
             }
             .padding(.vertical, 2)
             .contentShape(Rectangle())

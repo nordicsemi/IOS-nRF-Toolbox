@@ -126,7 +126,7 @@ struct CrashesSection: View {
         if count > Self.displayLimit {
             Text("and \(count - Self.displayLimit) older")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.inkMuted)
                 .frame(maxWidth: .infinity)
         }
     }

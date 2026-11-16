@@ -39,12 +39,12 @@ struct UARTMessage: Equatable {
     
     // MARK: Private
     
-    private var associatedColor: Color {
+    private var bubbleShape: UnevenRoundedRectangle {
         switch source {
         case .user:
-            return .accentColor
+            UnevenRoundedRectangle(topLeadingRadius: 18, bottomLeadingRadius: 18, bottomTrailingRadius: 5, topTrailingRadius: 18, style: .continuous)
         case .other:
-            return Color(uiColor: .secondarySystemFill)
+            UnevenRoundedRectangle(topLeadingRadius: 18, bottomLeadingRadius: 5, bottomTrailingRadius: 18, topTrailingRadius: 18, style: .continuous)
         }
     }
 }
@@ -55,11 +55,22 @@ extension UARTMessage: View {
     
     var body: some View {
         Text(text)
-            .foregroundStyle(source == .user ? Color.white : Color.primary)
+            .font(.body.monospaced())
+            .foregroundStyle(.white)
             .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(associatedColor,
-                        in: RoundedRectangle(cornerRadius: 20.0, style: .continuous))
+            .padding(.vertical, 9)
+            .background {
+                if source == .user {
+                    bubbleShape
+                        .fill(LinearGradient(colors: [Color.nordicBlue.mix(with: .white, by: 0.1), Color.nordicLake], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay(bubbleShape.strokeBorder(.white.opacity(0.22), lineWidth: 0.75))
+                        .shadow(color: Color.nordicBlue.opacity(0.4), radius: 8, y: 3)
+                } else {
+                    bubbleShape
+                        .fill(Color.glassFillStrong)
+                        .overlay(bubbleShape.strokeBorder(Color.glassStroke, lineWidth: 0.75))
+                }
+            }
             .textSelection(.enabled)
     }
 }

@@ -34,10 +34,13 @@ struct UARTMessageView: View {
     @ViewBuilder
     private var timestamp: some View {
         if message.showTimestamp {
-            Text(Self.dateFormatter.string(from: message.timestamp))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 4)
+            HStack(spacing: 6) {
+                SilkscreenLabel(text: message.source == .user ? "TX" : "RX", tint: message.source == .user ? .nordicGlow : .nordicSand)
+                Text(Self.dateFormatter.string(from: message.timestamp))
+                    .font(.caption2)
+                    .foregroundStyle(Color.inkFaint)
+            }
+            .padding(.horizontal, 6)
         }
     }
     

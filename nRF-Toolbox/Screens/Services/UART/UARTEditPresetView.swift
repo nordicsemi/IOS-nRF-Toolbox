@@ -57,12 +57,15 @@ struct UARTEditPresetView: View {
     
     var body: some View {
         List {
+            Group {
             Section("Command") {
                 InlineSegmentedControlPicker(selectedValue: $editFormat,
                                              possibleValues: Format.allCases)
                     .frame(maxWidth: 220)
                 
-                TextField("UART Command", text: $editedPreset, prompt: Text("Write command here"))
+                TextField("UART Command", text: $editedPreset, prompt: Text("Write command here").foregroundStyle(Color.inkFaint))
+                    .font(.body.monospaced())
+                    .foregroundStyle(.white)
                     .keyboardType(.alphabet)
                     .disableAllAutocorrections()
                     .submitLabel(.done)
@@ -77,25 +80,38 @@ struct UARTEditPresetView: View {
                     ForEach(0..<4) { row in
                         GridRow {
                             ForEach(0..<5) { col in
+                                let isSelected = editSymbol == Self.availableSymbols[row * 5 + col]
                                 Button(action: {
                                     editSymbol = Self.availableSymbols[row * 5 + col]
                                 }, label: {
                                     Image(systemName: Self.availableSymbols[row * 5 + col])
                                         .symbolRenderingMode(.hierarchical)
-                                        .font(.system(size: 16))
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundStyle(isSelected ? Color.white : Color.inkMuted)
                                         .frame(size: CGSize(asSquare: 24.0))
-                                        .padding(4)
+                                        .padding(8)
+                                        .background {
+                                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                                .fill(isSelected ? Color.nordicBlue.opacity(0.45) : Color.white.opacity(0.05))
+                                                .overlay {
+                                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                                        .strokeBorder(isSelected ? Color.nordicGlow.opacity(0.6) : Color.glassStroke, lineWidth: 0.75)
+                                                }
+                                        }
                                 })
-                                .tint(editSymbol == Self.availableSymbols[row * 5 + col]
-                                      ? Color.accentColor : Color.secondary)
-                                .buttonStyle(.bordered)
+                                .buttonStyle(.plain)
+                                .animation(.snappy, value: isSelected)
                             }
                         }
                     }
                 }
                 .centered()
             }
+            }
+            .glassRows()
         }
+        .listStyle(.insetGrouped)
+        .oceanScreen()
         .navigationTitle("Edit Command #\(command.id + 1)")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {

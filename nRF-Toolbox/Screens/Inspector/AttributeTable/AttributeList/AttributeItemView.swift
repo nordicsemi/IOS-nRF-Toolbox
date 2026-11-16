@@ -26,29 +26,35 @@ struct AttributeItemView: View {
     // MARK: view
     
     var body: some View {
-        HStack {
+        HStack(spacing: 10) {
             paddingIndicators(attribute.level)
             
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(attribute.name)
-                    .font(.body.weight(.medium))
+                    .font(attribute.level <= 1 ? .body.weight(.semibold) : .subheadline.weight(.medium))
+                    .foregroundStyle(.white)
                 
                 Text(attribute.uuidString)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .foregroundStyle(Color.inkFaint)
                     .textSelection(.enabled)
             }
-            .padding(.leading, 4)
         }
+        .padding(.vertical, 2)
     }
     
     @ViewBuilder
     private func paddingIndicators(_ count: UInt) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 5) {
             ForEach(0..<count, id: \.self) { i in
-                Capsule()
-                    .fill(Color.accentColor.opacity(0.9 - Double(i) * 0.25))
-                    .frame(width: 4, height: 28)
+                VStack(spacing: 2) {
+                    Circle()
+                        .strokeBorder(Color.nordicGlow.opacity(0.8 - Double(i) * 0.2), lineWidth: 1.25)
+                        .frame(width: 6, height: 6)
+                    Capsule()
+                        .fill(Color.nordicGlow.opacity(0.7 - Double(i) * 0.2))
+                        .frame(width: 1.5, height: 22)
+                }
             }
         }
     }

@@ -51,7 +51,7 @@ extension Array {
 
 struct SonarView: View {
 
-    var tint: Color = .accentColor
+    var tint: Color = .nordicBlue
     var symbol: String = "dot.radiowaves.left.and.right"
     var isActive: Bool = true
 
@@ -61,25 +61,23 @@ struct SonarView: View {
         TimelineView(.animation(paused: !isActive || reduceMotion)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             ZStack {
+                ForEach(0..<4, id: \.self) { i in
+                    Circle()
+                        .stroke(Color.glassStroke, style: StrokeStyle(lineWidth: 0.75, dash: i % 2 == 0 ? [] : [2, 4]))
+                        .scaleEffect(0.4 + Double(i) * 0.2)
+                }
+                AngularGradient(colors: [Color.nordicGlow.opacity(0.45), .clear, .clear, .clear], center: .center)
+                    .clipShape(Circle())
+                    .rotationEffect(.degrees((t * 90).truncatingRemainder(dividingBy: 360)))
+                    .opacity(reduceMotion ? 0 : 1)
                 ForEach(0..<3, id: \.self) { i in
                     let progress = ((t / 2.4) + Double(i) / 3).truncatingRemainder(dividingBy: 1)
                     Circle()
-                        .stroke(tint.opacity(0.55 * (1 - progress)), lineWidth: 1.5)
-                        .scaleEffect(0.35 + progress * 0.65)
+                        .stroke(Color.nordicGlow.opacity(0.6 * (1 - progress)), lineWidth: 1.5)
+                        .scaleEffect(0.32 + progress * 0.68)
                 }
-                Circle()
-                    .fill(tint.opacity(0.10))
-                    .scaleEffect(0.62)
-                Circle()
-                    .fill(
-                        LinearGradient(colors: [tint.mix(with: .white, by: 0.2), tint.mix(with: .black, by: 0.1)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing)
-                    )
-                    .scaleEffect(0.36)
-                    .shadow(color: tint.opacity(0.45), radius: 10, y: 4)
-                Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(.white)
+                ChipGlyph(image: Image(systemName: symbol), tint: tint, size: 54, scale: 0.5)
+                    .shadow(color: tint.opacity(0.6), radius: 14)
                     .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isActive && !reduceMotion)
             }
         }
@@ -114,7 +112,7 @@ struct SignalBars: View {
             HStack(alignment: .bottom, spacing: 2) {
                 ForEach(0..<4, id: \.self) { i in
                     Capsule(style: .continuous)
-                        .fill(i < level ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(.quaternary))
+                        .fill(i < level ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(Color.white.opacity(0.14)))
                         .frame(width: 4, height: CGFloat(5 + i * 3))
                 }
             }
@@ -122,7 +120,7 @@ struct SignalBars: View {
             Text("\(rssi) dBm")
                 .font(.system(size: 9, weight: .medium, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.inkMuted)
                 .contentTransition(.numericText(value: Double(rssi)))
         }
         .accessibilityElement(children: .ignore)
@@ -164,8 +162,8 @@ struct GlassCapsule<Content: View>: View {
         content
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(.ultraThinMaterial, in: Capsule(style: .continuous))
-            .overlay(Capsule(style: .continuous).strokeBorder(.white.opacity(0.25), lineWidth: 0.5))
+            .background(Color.white.opacity(0.1), in: Capsule(style: .continuous))
+            .overlay(Capsule(style: .continuous).strokeBorder(Color.glassStroke, lineWidth: 0.75))
     }
 }
 

@@ -8,81 +8,71 @@ struct SidebarHeroView: View {
     let onScan: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 14) {
+        VStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [Color.nordicBlue.opacity(0.5), .clear], center: .center, startRadius: 4, endRadius: 70))
+                    .frame(width: 150, height: 150)
+                    .blur(radius: 10)
                 AppIconView()
-                    .frame(width: 56, height: 56)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.4), lineWidth: 0.75))
-                    .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(headline)
-                        .font(.system(.title3, design: .rounded).weight(.bold))
-                        .contentTransition(.numericText(value: Double(connectedCount)))
-                    Text(connectedCount == 0 ? "Bluetooth LE toolkit for your devices" : "Tap a device below to see its data")
-                        .font(.subheadline)
-                        .opacity(0.85)
-                }
-                .foregroundStyle(.white)
-                
-                Spacer(minLength: 0)
+                    .frame(width: 68, height: 68)
+                    .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).strokeBorder(.white.opacity(0.35), lineWidth: 0.75))
+                    .background {
+                        ChipPins(count: 4, tint: .nordicGlow, length: 6)
+                            .padding(.vertical, 16)
+                            .frame(width: 68 + 12, height: 68)
+                    }
+                    .shadow(color: Color.nordicBlue.opacity(0.5), radius: 16, y: 6)
             }
-            
+            .frame(height: 104)
+
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("\(connectedCount)")
+                    .font(.system(size: 46, weight: .bold))
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(connectedCount)))
+                Text(connectedCount == 1 ? "device connected" : "devices connected")
+                    .font(.title3.weight(.bold))
+            }
+            .foregroundStyle(.white)
+
+            Text(connectedCount == 0 ? "Bluetooth LE toolkit for your devices" : "Tap a device below to see its data")
+                .font(.subheadline)
+                .foregroundStyle(Color.inkMuted)
+
             if !appearances.isEmpty {
-                HStack(spacing: -10) {
-                    ForEach(Array(appearances.prefix(6).enumerated()), id: \.offset) { index, appearance in
-                        GlyphTile(appearance: appearance, size: 34)
-                            .overlay(RoundedRectangle(cornerRadius: 34 * 0.28, style: .continuous).strokeBorder(.white, lineWidth: 2))
-                            .zIndex(Double(10 - index))
+                HStack(spacing: 6) {
+                    ForEach(Array(appearances.prefix(6).enumerated()), id: \.offset) { _, appearance in
+                        GlyphTile(appearance: appearance, size: 30)
                             .transition(.scale.combined(with: .opacity))
                     }
                     if appearances.count > 6 {
                         Text("+\(appearances.count - 6)")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.white)
-                            .frame(width: 34, height: 34)
-                            .background(.white.opacity(0.25), in: RoundedRectangle(cornerRadius: 34 * 0.28, style: .continuous))
-                            .padding(.leading, 16)
+                            .frame(width: 30, height: 30)
+                            .background(Color.glassFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                 }
-                .padding(.leading, 2)
+                .padding(.top, 4)
             }
 
             Button(action: onScan) {
                 Label("Scan for Devices", systemImage: "dot.radiowaves.left.and.right")
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .foregroundStyle(Color.nordicBlueslate)
-                    .background(.white, in: Capsule(style: .continuous))
-                    .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
             }
-            .buttonStyle(PressableCardStyle())
+            .buttonStyle(PrimaryCapsuleButtonStyle())
+            .padding(.top, 10)
+            .padding(.horizontal, 24)
             .accessibilityIdentifier("heroScanButton")
+
+            SilkscreenLabel(text: "Nordic Semiconductor · nRF Toolbox")
+                .padding(.top, 8)
         }
-        .padding(18)
-        .background {
-            ZStack {
-                LivingGradient(colors: [.nordicBlue, .nordicBlueslate, .nordicLake], speed: 0.18)
-                Image(systemName: "dot.radiowaves.left.and.right")
-                    .font(.system(size: 160, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.07))
-                    .offset(x: 120, y: -10)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .shadow(color: Color.nordicBlue.opacity(0.3), radius: 16, y: 8)
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, 6)
         .animation(.snappy, value: connectedCount)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
-    }
-
-    private var headline: String {
-        switch connectedCount {
-        case 0: "No devices connected"
-        case 1: "1 device connected"
-        default: "\(connectedCount) devices connected"
-        }
+        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
     }
 }

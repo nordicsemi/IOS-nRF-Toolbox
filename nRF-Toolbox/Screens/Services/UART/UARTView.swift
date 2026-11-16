@@ -31,7 +31,8 @@ struct UARTView: View {
         } label: {
             LabeledContent {
                 Text("\(viewModel.messages.count)")
-                    .monospacedDigit()
+                    .font(.body.monospaced().weight(.semibold))
+                    .foregroundStyle(Color.inkMuted)
                     .contentTransition(.numericText(value: Double(viewModel.messages.count)))
             } label: {
                 TileLabel(title: "All Messages", systemImage: "bubble.left.and.text.bubble.right.fill", tint: .nordicBlue)

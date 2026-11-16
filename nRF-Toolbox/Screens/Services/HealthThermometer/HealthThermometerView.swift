@@ -21,15 +21,18 @@ struct HealthThermometerView: View {
         
         LabeledContent {
             Text(viewModel.measurement?.location?.description ?? "N/A")
+                .foregroundStyle(Color.inkMuted)
         } label: {
-            TileLabel(title: "Location", systemImage: "figure.dance", tint: .nordicLake)
+            TileLabel(title: "Location", systemImage: "figure.dance", tint: .nordicGlow)
         }
         
         LabeledContent {
             if let timestamp = viewModel.measurement?.timestamp {
                 Text(Self.dateFormatter.string(from: timestamp))
+                    .foregroundStyle(Color.inkMuted)
             } else {
                 Text("N/A")
+                    .foregroundStyle(Color.inkMuted)
             }
         } label: {
             TileLabel(title: "Timestamp", systemImage: "stopwatch", tint: .nordicMiddleGrey)
@@ -47,7 +50,7 @@ private struct ThermometerHero: View {
     }
     
     private var tint: Color {
-        guard let celsius else { return .secondary }
+        guard let celsius else { return .nordicGlow }
         switch celsius {
         case ..<36: return .cyan
         case ..<37.5: return .green
@@ -67,30 +70,47 @@ private struct ThermometerHero: View {
     }
     
     var body: some View {
-        HStack(spacing: 20) {
-            TemperatureArc(fraction: ((min(max(celsius ?? 34, 34), 42)) - 34) / 8, tint: tint, isActive: celsius != nil)
-                .frame(width: 84, height: 84)
-            
-            VStack(alignment: .leading, spacing: 4) {
-                if let temperature {
-                    Text(HealthThermometerView.measurementFormatter.string(from: temperature))
-                        .font(.system(size: 44, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .contentTransition(.numericText(value: celsius ?? 0))
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                } else {
-                    Text("N/A")
-                        .font(.system(size: 44, weight: .bold, design: .rounded))
-                        .foregroundStyle(.secondary)
-                }
+        VStack(spacing: 10) {
+            ZStack {
+                TemperatureArc(fraction: ((min(max(celsius ?? 34, 34), 42)) - 34) / 8, tint: tint, isActive: celsius != nil)
+                    .frame(width: 210, height: 210)
                 
-                StatusPill(text: LocalizedStringKey(status), systemImage: "circle.fill", tint: tint)
+                VStack(spacing: 4) {
+                    Image(systemName: "medical.thermometer.fill")
+                        .font(.title3)
+                        .foregroundStyle(tint)
+                    
+                    if let temperature {
+                        Text(HealthThermometerView.measurementFormatter.string(from: temperature))
+                            .font(.system(size: 42, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .contentTransition(.numericText(value: celsius ?? 0))
+                            .minimumScaleFactor(0.6)
+                            .lineLimit(1)
+                    } else {
+                        Text("N/A")
+                            .font(.system(size: 42, weight: .bold))
+                            .foregroundStyle(Color.inkMuted)
+                    }
+                    
+                    StatusPill(text: LocalizedStringKey(status), systemImage: "circle.fill", tint: tint)
+                }
+                .frame(width: 150)
+            }
+            .overlay(alignment: .bottom) {
+                HStack {
+                    SilkscreenLabel(text: "34°")
+                    Spacer()
+                    SilkscreenLabel(text: "42°")
+                }
+                .frame(width: 170)
             }
             
-            Spacer(minLength: 0)
+            SilkscreenLabel(text: "Temperature Measurement · 0x2A1C")
         }
-        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
         .animation(.smooth, value: celsius)
     }
 }
@@ -104,33 +124,36 @@ private struct TemperatureArc: View {
     private let sweep = 0.75
     
     var body: some View {
-        ZStack {
-            Circle()
-                .trim(from: 0, to: sweep)
-                .stroke(Color(uiColor: .tertiarySystemFill), style: StrokeStyle(lineWidth: 9, lineCap: .round))
-            Circle()
-                .trim(from: 0, to: sweep)
-                .stroke(
-                    AngularGradient(colors: [.cyan, .green, .yellow, .orange, .red], center: .center, startAngle: .degrees(0), endAngle: .degrees(270)),
-                    style: StrokeStyle(lineWidth: 9, lineCap: .round)
-                )
-                .opacity(isActive ? 1 : 0.25)
-            Circle()
-                .fill(.white)
-                .frame(width: 13, height: 13)
-                .overlay(Circle().fill(tint).padding(3))
-                .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
-                .offset(x: 42)
-                .frame(width: 84, height: 84)
-                .rotationEffect(.degrees(360 * sweep * fraction))
-                .opacity(isActive ? 1 : 0)
-        }
-        .rotationEffect(.degrees(135))
-        .overlay {
-            Image(systemName: "medical.thermometer.fill")
-                .font(.system(size: 26))
-                .foregroundStyle(tint)
-                .symbolRenderingMode(.hierarchical)
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height)
+            ZStack {
+                Circle()
+                    .trim(from: 0, to: sweep)
+                    .stroke(Color.white.opacity(0.08), style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                Circle()
+                    .trim(from: 0, to: sweep)
+                    .stroke(Color.glassStroke, style: StrokeStyle(lineWidth: 1, dash: [1, 7]))
+                    .padding(-14)
+                Circle()
+                    .trim(from: 0, to: sweep * max(fraction, 0.001))
+                    .stroke(
+                        AngularGradient(colors: [.cyan, .green, .yellow, .orange, .red], center: .center, startAngle: .degrees(0), endAngle: .degrees(270)),
+                        style: StrokeStyle(lineWidth: 12, lineCap: .round)
+                    )
+                    .shadow(color: tint.opacity(0.7), radius: 8)
+                    .opacity(isActive ? 1 : 0)
+                Circle()
+                    .fill(.white)
+                    .frame(width: 18, height: 18)
+                    .overlay(Circle().stroke(tint, lineWidth: 4))
+                    .shadow(color: tint, radius: 6)
+                    .offset(x: side / 2)
+                    .frame(width: side, height: side)
+                    .rotationEffect(.degrees(360 * sweep * fraction))
+                    .opacity(isActive ? 1 : 0)
+            }
+            .frame(width: side, height: side)
+            .rotationEffect(.degrees(135))
         }
         .animation(.spring(response: 0.6, dampingFraction: 0.75), value: fraction)
         .accessibilityHidden(true)

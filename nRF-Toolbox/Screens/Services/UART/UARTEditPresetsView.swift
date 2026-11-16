@@ -29,6 +29,7 @@ struct UARTEditPresetsView: View {
     
     var body: some View {
         List {
+            Group {
             Section("Name") {
                 CancellableTextField("Type preset's set name here", cancelText: name, icon: .text, text: $name)
                     .keyboardType(.alphabet)
@@ -52,19 +53,25 @@ struct UARTEditPresetsView: View {
             }
             
             Section("Command Sequence") {
-                Text ("Tip: Long press command to add it to a sequence.")
-                    .foregroundColor(.secondary)
+                Label("Tip: Long press command to add it to a sequence.", systemImage: "hand.tap.fill")
+                    .foregroundStyle(Color.inkMuted)
                     .font(Font.caption.bold())
                 ForEach(sequence.indices, id: \.self) { index in
                     SequenceItemView(item: $sequence[index])
                 }
-                Button("Add Delay") {
+                Button {
                     sequence.append(.delay(1))
+                } label: {
+                    Label("Add Delay", systemImage: "timer")
                 }
-                .centered()
+                .buttonStyle(GlassCapsuleButtonStyle(tint: .nordicGlow))
+                .listRowSeparator(.hidden)
             }
+            }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
+        .oceanScreen()
         .navigationTitle("Edit \(viewModel.selectedPresets.name)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -72,7 +79,7 @@ struct UARTEditPresetsView: View {
                 Button {
                     viewModel.showEditPresetsSheet = false
                 } label: {
-                    Image(systemName: "chevron.down")
+                    Image(systemName: "xmark")
                 }
             }
             ToolbarItem(placement: .confirmationAction) {

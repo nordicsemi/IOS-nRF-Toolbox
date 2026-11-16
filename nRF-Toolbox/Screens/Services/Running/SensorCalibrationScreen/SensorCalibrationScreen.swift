@@ -28,6 +28,20 @@ struct SensorCalibrationScreen: View {
     var body: some View {
         @Bindable var viewModel = viewModel
         List {
+            Group {
+            Section {
+                VStack(spacing: 8) {
+                    ChipGlyph(image: Image(systemName: "lines.measurement.horizontal"), tint: .cyan, size: 60)
+                    Text("Sensor Calibration")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(.white)
+                    SilkscreenLabel(text: "SC Control Point · 0x2A55")
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .listRowBackground(Color.clear)
+            }
+            
             if (viewModel.isOperationInProgress) {
                 ProgressView()
                     .fixedCircularProgressView()
@@ -81,8 +95,11 @@ struct SensorCalibrationScreen: View {
                         }
                 }
             }
+            }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
+        .oceanScreen(glow: .cyan)
         .navigationTitle("Sensor Calibration")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarRole(.navigationStack)
@@ -91,7 +108,7 @@ struct SensorCalibrationScreen: View {
                 Button {
                     dismiss()
                 } label: {
-                    Image(systemName: "chevron.down")
+                    Image(systemName: "xmark")
                 }
             }
         }
@@ -123,11 +140,17 @@ struct SensorCalibrationScreen: View {
             content()
             
             Button(buttonTitle, action: buttonAction)
+                .buttonStyle(GlassCapsuleButtonStyle(tint: .nordicGlow))
                 .disabled(buttonDisabled.wrappedValue)
+                .listRowSeparator(.hidden)
         } header: {
             Text(header)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .textCase(nil)
         } footer: {
             Text(footer)
+                .foregroundStyle(Color.inkMuted)
         }
     }
 }

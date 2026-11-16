@@ -61,12 +61,44 @@ struct CGMSView: View {
     func noDataView() -> some View {
         if viewModel.inFlightRequest != nil {
             ProgressView()
-                .fixedCircularProgressView()
-                .centered()
+                .tint(.nordicGlow)
+                .controlSize(.large)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 24)
                 .listRowSeparator(.hidden)
         } else {
-            NoContentView(title: "No Data", systemImage: "drop.fill", description: "No Continuous Glucose Measurement Data Available.")
+            OceanEmptyState(symbol: "waveform.path", tint: .yellow, title: "No Data", message: "No Continuous Glucose Measurement Data Available.", code: "CGM Measurement · 0x2AA7")
                 .listRowSeparator(.hidden)
         }
+    }
+}
+
+private struct OceanEmptyState: View {
+    
+    let symbol: String
+    let tint: Color
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey?
+    var code: String?
+    
+    var body: some View {
+        VStack(spacing: 10) {
+            IconTile(systemName: symbol, tint: tint, size: 52)
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.white)
+            if let message {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(Color.inkMuted)
+                    .multilineTextAlignment(.center)
+            }
+            if let code {
+                SilkscreenLabel(text: code)
+                    .padding(.top, 2)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 18)
     }
 }

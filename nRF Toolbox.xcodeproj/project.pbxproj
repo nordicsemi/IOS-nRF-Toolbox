@@ -117,6 +117,7 @@
 		A7D0BE0130B100010079DA29 /* RestoringCentralManagerDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D0BE0230B100010079DA29 /* RestoringCentralManagerDelegate.swift */; };
 		A7D152D27CC97C86F96248F3 /* ScannerHeroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D052D27CC97C86F96248F3 /* ScannerHeroView.swift */; };
 		A7D169BB1EADDD69F6FA63B1 /* ServiceAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D069BB1EADDD69F6FA63B1 /* ServiceAppearance.swift */; };
+		A7D177E7A5AB0C80F4FCCBE6 /* Ocean.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D077E7A5AB0C80F4FCCBE6 /* Ocean.swift */; };
 		A7D19CD86FBB33EFF3351B51 /* SidebarHeroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D09CD86FBB33EFF3351B51 /* SidebarHeroView.swift */; };
 		A7D1BE851594938C9CB0CA14 /* DeviceHeroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D0BE851594938C9CB0CA14 /* DeviceHeroView.swift */; };
 		A7D1E96140CDF431DB2D13DE /* Effects.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D0E96140CDF431DB2D13DE /* Effects.swift */; };
@@ -355,6 +356,7 @@
 		A7D00A0130AB00020079DA29 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A7D052D27CC97C86F96248F3 /* ScannerHeroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerHeroView.swift; sourceTree = "<group>"; };
 		A7D069BB1EADDD69F6FA63B1 /* ServiceAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceAppearance.swift; sourceTree = "<group>"; };
+		A7D077E7A5AB0C80F4FCCBE6 /* Ocean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ocean.swift; sourceTree = "<group>"; };
 		A7D09CD86FBB33EFF3351B51 /* SidebarHeroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarHeroView.swift; sourceTree = "<group>"; };
 		A7D0BE0230B100010079DA29 /* RestoringCentralManagerDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoringCentralManagerDelegate.swift; sourceTree = "<group>"; };
 		A7D0BE851594938C9CB0CA14 /* DeviceHeroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceHeroView.swift; sourceTree = "<group>"; };
@@ -520,6 +522,7 @@
 				013E5D992AE0545100B9C475 /* Modifiers */,
 				0129F2272A684059002FB3F5 /* LabeledValueView.swift */,
 				A7D00A0130AB00020079DA29 /* Theme.swift */,
+				A7D077E7A5AB0C80F4FCCBE6 /* Ocean.swift */,
 				A7D09CD86FBB33EFF3351B51 /* SidebarHeroView.swift */,
 				A7D052D27CC97C86F96248F3 /* ScannerHeroView.swift */,
 				A7D0BE851594938C9CB0CA14 /* DeviceHeroView.swift */,
@@ -1418,6 +1421,7 @@
 				AAE967342E38D09A00A7B93B /* RSCSFeature.swift in Sources */,
 				0129F2282A684059002FB3F5 /* LabeledValueView.swift in Sources */,
 				A7D00A0130AB00030079DA29 /* Theme.swift in Sources */,
+				A7D177E7A5AB0C80F4FCCBE6 /* Ocean.swift in Sources */,
 				A7D19CD86FBB33EFF3351B51 /* SidebarHeroView.swift in Sources */,
 				A7D152D27CC97C86F96248F3 /* ScannerHeroView.swift in Sources */,
 				A7D1BE851594938C9CB0CA14 /* DeviceHeroView.swift in Sources */,

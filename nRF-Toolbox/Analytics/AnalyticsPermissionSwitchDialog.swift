@@ -28,7 +28,7 @@ struct AnalyticsPermissionSwitchDialog: View {
             VStack(spacing: 24) {
                 AnalyticsHeroHeader(
                     icon: isEnabled ? "chart.line.uptrend.xyaxis" : "chart.line.flattrend.xyaxis",
-                    tint: isEnabled ? .accentColor : .nordicMiddleGrey,
+                    tint: isEnabled ? .nordicBlue : .nordicMiddleGrey,
                     title: AnalyticsString.switchTitle.rawValue,
                     subtitle: AnalyticsString.switchSubtitle.rawValue
                 )
@@ -52,6 +52,7 @@ struct AnalyticsPermissionSwitchDialog: View {
                 .accessibilityIdentifier("analytics_done")
             }
         }
+        .analyticsDialogBackground()
         .navigationTitle(AnalyticsString.switchTitle.rawValue)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -75,13 +76,16 @@ struct AnalyticsPermissionSwitchDialog: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(AnalyticsString.toggleTitle.rawValue)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.white)
                 }
             }
+            .tint(Color.nordicBlue)
             .accessibilityIdentifier("analytics_toggle")
             .padding(16)
 
-            Divider()
+            Rectangle()
+                .fill(Color.glassStroke)
+                .frame(height: 0.5)
                 .padding(.leading, 16)
 
             HStack(alignment: .top, spacing: 10) {
@@ -92,7 +96,7 @@ struct AnalyticsPermissionSwitchDialog: View {
 
                 Text(statusDetail)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Spacer(minLength: 0)

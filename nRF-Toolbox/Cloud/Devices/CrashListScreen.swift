@@ -50,28 +50,32 @@ struct CrashListContent: View {
     
     var body: some View {
         List {
-            Section {
-                CrashHealthRow(count: crashes.count, latest: crashes.first?.capturedDate, isLoading: isLoading, onRefresh: nil)
-            }
-            
-            ForEach(groups, id: \.day) { group in
+            Group {
                 Section {
-                    ForEach(group.items) { crash in
-                        CrashRow(crash: crash) {
-                            onSelect(crash)
+                    CrashHealthRow(count: crashes.count, latest: crashes.first?.capturedDate, isLoading: isLoading, onRefresh: nil)
+                }
+            
+                ForEach(groups, id: \.day) { group in
+                    Section {
+                        ForEach(group.items) { crash in
+                            CrashRow(crash: crash) {
+                                onSelect(crash)
+                            }
                         }
+                    } header: {
+                        Text(title(for: group.day))
                     }
-                } header: {
-                    Text(title(for: group.day))
                 }
             }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
+        .oceanScreen()
         .overlay(alignment: .top) {
             if isLoading {
                 ProgressView()
                     .padding(8)
-                    .background(.regularMaterial, in: Capsule())
+                    .background(Color.glassFillStrong, in: Capsule())
             }
         }
         .animation(.snappy, value: crashes)

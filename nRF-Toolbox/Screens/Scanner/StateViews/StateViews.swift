@@ -103,8 +103,10 @@ struct StateViews {
                     )
                 }
                 .redacted(reason: .placeholder)
+                .glassRows()
             }
             .listStyle(.insetGrouped)
+            .oceanScreen()
         }
     }
 }

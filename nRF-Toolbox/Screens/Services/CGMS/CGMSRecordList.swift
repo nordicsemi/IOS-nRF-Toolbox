@@ -21,25 +21,36 @@ struct CGMSRecordList: View {
     
     var body: some View {
         List {
-            Section {
-                ForEach(viewModel.records, id: \.timeOffset) { value in
-                    GlucoseMeasurementView(sequenceNumber: value.timeOffset,
-                                           measurement: value.measurement,
-                                           dateString: value.toStringDate())
-                }
+            Group {
+                Section {
+                    ForEach(viewModel.records, id: \.timeOffset) { value in
+                        GlucoseMeasurementView(sequenceNumber: value.timeOffset,
+                                               measurement: value.measurement,
+                                               dateString: value.toStringDate())
+                    }
                 
-                if viewModel.inFlightRequest != nil {
-                    ProgressView()
-                        .fixedCircularProgressView()
-                        .centered()
-                } else if viewModel.records.isEmpty {
-                    NoContentView(title: "No Records", systemImage: "drop.fill", description: "No Glucose Measurements have been received yet.")
+                    if viewModel.inFlightRequest != nil {
+                        ProgressView()
+                            .tint(.nordicGlow)
+                            .controlSize(.large)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 20)
+                    } else if viewModel.records.isEmpty {
+                        OceanEmptyState(symbol: "waveform.path", tint: .yellow, title: "No Records", message: "No Glucose Measurements have been received yet.", code: "Record Access · 0x2A52")
+                    }
+                } footer: {
+                    HStack {
+                        SilkscreenLabel(text: "\(viewModel.records.count) Records")
+                        Spacer()
+                        SilkscreenLabel(text: "RACP · 0x2A52")
+                    }
+                    .padding(.top, 4)
                 }
-            } footer: {
-                Text("\(viewModel.records.count) Records")
-                    .font(.footnote)
             }
+            .glassRows()
         }
+        .listStyle(.insetGrouped)
+        .oceanScreen(glow: .yellow)
         .navigationTitle("Glucose Records")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -53,5 +64,35 @@ struct CGMSRecordList: View {
                 .disabled(viewModel.inFlightRequest != nil)
             }
         }
+    }
+}
+
+private struct OceanEmptyState: View {
+    
+    let symbol: String
+    let tint: Color
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey?
+    var code: String?
+    
+    var body: some View {
+        VStack(spacing: 10) {
+            IconTile(systemName: symbol, tint: tint, size: 52)
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.white)
+            if let message {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(Color.inkMuted)
+                    .multilineTextAlignment(.center)
+            }
+            if let code {
+                SilkscreenLabel(text: code)
+                    .padding(.top, 2)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 18)
     }
 }

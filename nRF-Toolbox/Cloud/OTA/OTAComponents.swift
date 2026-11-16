@@ -51,19 +51,19 @@ struct FirmwareStatusCard: View {
 
                 Text(step ?? phase.subtitle)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.interpolate)
 
                 if installedVersion != nil || newVersion != nil {
                     HStack(spacing: 6) {
                         if let installedVersion {
-                            VersionChip(text: installedVersion, tint: newVersion == nil ? phase.tint : .secondary)
+                            VersionChip(text: installedVersion, tint: newVersion == nil ? phase.tint : Color.inkMuted)
                         }
                         if let newVersion {
                             Image(systemName: "arrow.right")
                                 .font(.caption2.weight(.bold))
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(Color.inkFaint)
                             VersionChip(text: newVersion, tint: .indigo, prominent: true)
                         }
                     }

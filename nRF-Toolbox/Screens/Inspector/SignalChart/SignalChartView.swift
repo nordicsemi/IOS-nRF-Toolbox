@@ -38,17 +38,33 @@ struct SignalChart: View {
     @Environment(Env.self) private var environment: Env
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                IconTile(systemName: "wifi", tint: .nordicLake)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                IconTile(systemName: "wifi", tint: .nordicGlow, size: 34)
                 
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("RSSI")
                         .font(.headline)
+                        .foregroundStyle(.white)
                     
                     Text("Updated once per second")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                         .font(.caption)
+                }
+                
+                Spacer()
+                
+                if let last = environment.chartData.last {
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text("\(last.signal)")
+                            .font(.system(size: 28, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .contentTransition(.numericText(value: Double(last.signal)))
+                        Text("dBm")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.inkMuted)
+                    }
                 }
             }
             
@@ -57,8 +73,17 @@ struct SignalChart: View {
             } else {
                 pureChart()
             }
+            
+            HStack {
+                SilkscreenLabel(text: "1 Hz · dBm")
+                Spacer()
+                if let last = environment.chartData.last {
+                    SilkscreenLabel(text: last.signal >= -60 ? "Excellent" : (last.signal >= -75 ? "Good" : (last.signal >= -90 ? "Fair" : "Weak")), tint: last.style)
+                }
+            }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
+        .animation(.smooth, value: environment.chartData.count)
     }
     
     @available(macOS 14.0, *)
@@ -75,11 +100,52 @@ struct SignalChart: View {
     
     @ViewBuilder
     private func pureChart() -> some View {
-        Chart(environment.chartData) { data in
-            data.pointMark
-                .foregroundStyle(data.style)
+        Chart {
+            ForEach(environment.chartData) { data in
+                AreaMark(
+                    x: .value("Time", data.date),
+                    yStart: .value("Floor", environment.lowest),
+                    yEnd: .value("Signal", data.signal)
+                )
+                .interpolationMethod(.catmullRom)
+                .foregroundStyle(LinearGradient(colors: [Color.nordicGlow.opacity(0.4), Color.nordicGlow.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                
+                LineMark(
+                    x: .value("Time", data.date),
+                    y: .value("Signal", data.signal)
+                )
+                .interpolationMethod(.catmullRom)
+                .foregroundStyle(Color.nordicGlow)
+                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                .shadow(color: Color.nordicGlow.opacity(0.7), radius: 6)
+            }
+            
+            if let last = environment.chartData.last {
+                PointMark(
+                    x: .value("Time", last.date),
+                    y: .value("Signal", last.signal)
+                )
+                .symbolSize(110)
+                .foregroundStyle(.white)
+                
+                PointMark(
+                    x: .value("Time", last.date),
+                    y: .value("Signal", last.signal)
+                )
+                .symbolSize(36)
+                .foregroundStyle(last.style)
+            }
         }
         .chartXAxis(.hidden)
+        .chartYAxis {
+            AxisMarks(position: .trailing) { _ in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 4]))
+                    .foregroundStyle(Color.glassStroke)
+                AxisValueLabel()
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .foregroundStyle(Color.inkFaint)
+            }
+        }
         .chartYScale(domain: [environment.lowest, environment.highest], range: .plotDimension(padding: 8))
         .frame(height: 180)
     }

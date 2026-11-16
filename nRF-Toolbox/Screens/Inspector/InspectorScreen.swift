@@ -44,6 +44,13 @@ struct InspectorScreen: View {
     
     var body: some View {
         List {
+            Group {
+            Section {
+                InspectorHeader(name: device.name ?? "Unnamed Device", uuid: device.id.uuidString, isConnected: deviceIsConnected)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
+            }
+            
             Section("GATT") {
                 NavigationLink {
                     AttributeTableScreen(deviceViewModel.attributeTable)
@@ -75,8 +82,15 @@ struct InspectorScreen: View {
                     }
                 }
             }
+            }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
+        .oceanScreen()
+        .presentationBackground {
+            OceanBackground(showsTraces: false)
+        }
+        .presentationCornerRadius(34)
         .navigationTitle("Device Inspector")
         .navigationBarTitleDisplayMode(.inline)
         .presentationDragIndicator(.visible)
@@ -90,5 +104,42 @@ struct InspectorScreen: View {
                 }
             }
         }
+    }
+}
+
+private struct InspectorHeader: View {
+    
+    let name: String
+    let uuid: String
+    let isConnected: Bool
+    
+    var body: some View {
+        VStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [Color.nordicBlue.opacity(0.45), .clear], center: .center, startRadius: 4, endRadius: 60))
+                    .frame(width: 120, height: 120)
+                    .blur(radius: 8)
+                IconTile(systemName: "cpu", tint: .nordicBlue, size: 60)
+            }
+            .frame(height: 84)
+            
+            Text(name)
+                .font(.title2.weight(.bold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+            
+            HStack(spacing: 6) {
+                PulseDot(tint: isConnected ? .green : .red, isActive: isConnected)
+                Text(isConnected ? "Connected" : "Disconnected")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.inkMuted)
+            }
+            
+            SilkscreenLabel(text: uuid)
+                .textSelection(.enabled)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 8)
     }
 }

@@ -47,7 +47,7 @@ struct AvatarView: View {
 struct VersionChip: View {
 
     let text: String
-    var tint: Color = .secondary
+    var tint: Color = .nordicGlow
     var prominent = false
 
     var body: some View {
@@ -76,18 +76,20 @@ struct ProgressRing: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(tint.opacity(0.15), lineWidth: lineWidth)
+                .stroke(Color.white.opacity(0.08), lineWidth: lineWidth)
 
             if let progress {
                 Circle()
                     .trim(from: 0, to: max(0.02, min(progress, 1)))
                     .stroke(tint.gradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                     .rotationEffect(.degrees(-90))
+                    .shadow(color: tint.opacity(0.7), radius: 5)
                     .animation(.smooth, value: progress)
             } else if isSpinning {
                 Circle()
                     .trim(from: 0, to: 0.28)
                     .stroke(tint.gradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .shadow(color: tint.opacity(0.7), radius: 5)
                     .rotationEffect(.degrees(rotation))
                     .onAppear {
                         withAnimation(.linear(duration: 1).repeatForever(autoreverses: false)) {
@@ -114,7 +116,7 @@ struct CloudSignInCard: View {
                         .font(.body.weight(.semibold))
                     Text("Pick an nRF Cloud project and see crashes and reboots of your devices.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -129,13 +131,8 @@ struct CloudSignInCard: View {
                     }
                     Text(isSigningIn ? "Signing in…" : "Sign in to myNordic")
                 }
-                .font(.body.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
+            .buttonStyle(PrimaryCapsuleButtonStyle())
             .allowsHitTesting(!isSigningIn)
             .opacity(isSigningIn ? 0.85 : 1)
         }
@@ -160,7 +157,7 @@ struct CloudAccountRow: View {
 
                 Label("Signed in to myNordic", systemImage: "checkmark.seal.fill")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .labelStyle(TintedIconLabelStyle(tint: .green))
             }
 
@@ -171,9 +168,9 @@ struct CloudAccountRow: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .frame(width: 32, height: 32)
-                    .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+                    .background(Color.white.opacity(0.06), in: Circle())
             }
             .accessibilityLabel("Account options")
         }
@@ -209,10 +206,10 @@ struct CloudProjectRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(project ?? "Select project")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(project == nil ? Color.accentColor : .primary)
+                        .foregroundStyle(project == nil ? Color.nordicGlow : .white)
                     Text(project == nil ? "Choose where crashes are loaded from" : (organization ?? "nRF Cloud project"))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                 }
 
                 Spacer()
@@ -222,7 +219,7 @@ struct CloudProjectRow: View {
                 } else {
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Color.inkFaint)
                 }
             }
             .padding(.vertical, 4)
@@ -261,7 +258,7 @@ struct CrashHealthRow: View {
                         .font(.body.weight(.semibold))
                     Text("This device is running smoothly")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(count)")
@@ -275,7 +272,7 @@ struct CrashHealthRow: View {
                     if let latest {
                         Text("Latest \(latest.formatted(.relative(presentation: .named)))")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.inkMuted)
                     }
                 }
             }
@@ -320,7 +317,7 @@ struct CloudLoadingRow: View {
                 .frame(width: 28, height: 28)
                 .frame(width: 48, height: 48)
             Text(text)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.inkMuted)
         }
         .padding(.vertical, 4)
     }
@@ -347,7 +344,7 @@ struct CloudUnregisteredRow: View {
                     .font(.body.weight(.semibold))
                 Text("This device is not registered in the nRF Cloud project")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
             }
 
             Spacer()
@@ -377,14 +374,8 @@ struct CloudPrimaryButton: View {
                 }
                 Text(title)
             }
-            .font(.body.weight(.semibold))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 2)
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .controlSize(.large)
-        .tint(tint)
+        .buttonStyle(PrimaryCapsuleButtonStyle(tint: tint == .accentColor ? .nordicBlue : tint))
         .listRowSeparator(.hidden)
     }
 }
@@ -399,12 +390,8 @@ struct CloudSecondaryButton: View {
     var body: some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .tint(tint)
+        .buttonStyle(GlassCapsuleButtonStyle(tint: tint == .accentColor ? .nordicGlow : tint))
         .listRowSeparator(.hidden)
     }
 }
@@ -437,57 +424,56 @@ struct CloudHeroHeader: View {
     let colors: [Color]
     var chips: [String] = []
 
+    private var tint: Color { colors.first ?? .nordicBlue }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: symbol)
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 54, height: 54)
-                .background(.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.35), lineWidth: 0.75))
-                .padding(.bottom, 6)
+        VStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [tint.opacity(0.5), .clear], center: .center, startRadius: 4, endRadius: 75))
+                    .frame(width: 160, height: 160)
+                    .blur(radius: 10)
+                ChipGlyph(image: Image(systemName: symbol), tint: tint, size: 72, scale: 0.48)
+                    .shadow(color: tint.opacity(0.55), radius: 16)
+            }
+            .frame(height: 112)
 
             Text(title)
-                .font(.system(.title2, design: .rounded).weight(.bold))
+                .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(message)
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(Color.inkMuted)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
             if !chips.isEmpty {
-                FlowLayout(spacing: 6, lineSpacing: 6) {
+                HStack(spacing: 6) {
                     ForEach(chips, id: \.self) { chip in
-                        GlassCapsule {
-                            Text(chip)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.white)
-                        }
-                        .environment(\.colorScheme, .dark)
+                        Text(chip)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background {
+                                Capsule(style: .continuous)
+                                    .fill(Color.glassFill)
+                                    .overlay(Capsule(style: .continuous).strokeBorder(Color.glassStroke, lineWidth: 0.75))
+                            }
                     }
                 }
-                .padding(.top, 6)
+                .padding(.top, 4)
             }
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack {
-                LivingGradient(colors: colors, speed: 0.2)
-                LinearGradient(colors: [.clear, .black.opacity(0.22)], startPoint: .top, endPoint: .bottom)
-                Image(systemName: symbol)
-                    .font(.system(size: 170, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.08))
-                    .rotationEffect(.degrees(-12))
-                    .offset(x: 120, y: 30)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .shadow(color: (colors.first ?? .clear).opacity(0.3), radius: 16, y: 8)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
     }
 }
 
@@ -509,17 +495,17 @@ struct ProjectRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.white)
                 Text(slug)
                     .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
             }
 
             Spacer()
 
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
-                .foregroundStyle(isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
+                .foregroundStyle(isSelected ? AnyShapeStyle(Color.nordicGlow) : AnyShapeStyle(Color.inkFaint))
                 .contentTransition(.symbolEffect(.replace))
         }
         .padding(.vertical, 2)

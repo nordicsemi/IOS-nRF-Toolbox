@@ -24,9 +24,9 @@ struct NordicEmptyView: View {
             
             Text("Select a device or open the Scanner")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.inkMuted)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(uiColor: .systemGroupedBackground))
+        .background(OceanBackground())
     }
 }

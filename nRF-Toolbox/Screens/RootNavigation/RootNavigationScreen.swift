@@ -37,8 +37,7 @@ struct RootNavigationView: View {
         @Bindable var connectedDevicesViewModel = connectedDevicesViewModel
         NavigationSplitView(columnVisibility: $visibility, preferredCompactColumn: $preferredCompactColumn) {
             SidebarView()
-                .navigationTitle("nRF Toolbox")
-                .navigationBarTitleDisplayMode(.large)
+                .oceanNavigationTitle("nRF Toolbox", systemImage: "cpu.fill")
                 .navigationSplitViewColumnWidth(ideal: 420.0)
                 .environment(connectedDevicesViewModel)
         } detail: {
@@ -100,11 +99,12 @@ struct RootNavigationView: View {
             NavigationStack {
                 AboutView()
             }
-            .presentationDragIndicator(.visible)
+            .oceanSheet()
         }
         .onAppear {
             connectedDevicesViewModel.setupManager()
         }
         .environment(rootViewModel)
+        .preferredColorScheme(.dark)
     }
 }

@@ -34,13 +34,28 @@ struct SequenceItemView : View {
         switch item {
         case .delay(let delayValue):
             VStack(alignment: .leading) {
+                HStack {
+                    Label("Delay", systemImage: "timer")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                    Spacer()
+                    Text("\(Int(value.wrappedValue)) s")
+                        .font(.headline.monospaced().weight(.bold))
+                        .foregroundStyle(Color.nordicSand)
+                        .contentTransition(.numericText())
+                }
                 Slider(value: value, in: 0...30, step: 1) {
                     EmptyView()
                 } minimumValueLabel: {
                     Text("0 s")
+                        .font(.caption)
+                        .foregroundStyle(Color.inkMuted)
                 } maximumValueLabel: {
                     Text("30 s")
+                        .font(.caption)
+                        .foregroundStyle(Color.inkMuted)
                 }
+                .tint(.nordicSand)
                 .onChange(of: value.wrappedValue) {
                     self.value.wrappedValue = value.wrappedValue
                 }
@@ -48,10 +63,19 @@ struct SequenceItemView : View {
                     value.wrappedValue = delayValue
                 }
                 Text("Selected value: \(Int(value.wrappedValue)) s")
+                    .font(.caption)
+                    .foregroundStyle(Color.inkFaint)
             }
 
         case .command(let preset):
-            Text(preset.toString() ?? "N/A")
+            HStack(spacing: 10) {
+                IconTile(systemName: preset.symbol, tint: .nordicBlue, size: 26)
+                Text(preset.toString() ?? "N/A")
+                    .font(.body.monospaced())
+                    .foregroundStyle(.white)
+                Spacer()
+                SilkscreenLabel(text: "TX")
+            }
         }
     }
 }

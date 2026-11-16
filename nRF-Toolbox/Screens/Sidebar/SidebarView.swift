@@ -30,6 +30,7 @@ struct SidebarView: View {
     var body: some View {
         @Bindable var bindableVM = rootViewModel
         List(selection: $bindableVM.selectedCategory) {
+            Group {
             Section {
                 SidebarHeroView(connectedCount: viewModel.connectedDevices.count,
                                 appearances: viewModel.connectedDevices.map { ServiceAppearance(services: $0.services) }) {
@@ -82,7 +83,7 @@ struct SidebarView: View {
                     link: .github,
                     title: "Source Code (GitHub)",
                     systemImage: "chevron.left.forwardslash.chevron.right",
-                    tint: .nordicDarkGrey,
+                    tint: .nordicMiddleGrey,
                     url: "https://github.com/NordicSemiconductor/IOS-nRF-Toolbox"
                 )
                 
@@ -103,8 +104,11 @@ struct SidebarView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, 12)
             }
+            }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
+        .oceanScreen()
         .animation(.snappy, value: viewModel.connectedDevices.map(\.id))
         .onChange(of: rootViewModel.selectedCategory) { oldValue, newValue in
             if case .logs(.settings) = newValue, oldValue != newValue {
@@ -128,19 +132,19 @@ struct SidebarView: View {
             NavigationStack {
                 NRFCloudProjectSheet()
             }
-            .presentationDragIndicator(.visible)
+            .oceanSheet()
         }
         .sheet(isPresented: $showFirebasePermissionDialog) {
             NavigationStack {
                 AnalyticsPermissionRequestDialog()
             }
-            .presentationDragIndicator(.visible)
+            .oceanSheet()
         }
         .sheet(isPresented: $showFirebaseSettingsDialog) {
             NavigationStack {
                 AnalyticsPermissionSwitchDialog()
             }
-            .presentationDragIndicator(.visible)
+            .oceanSheet()
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

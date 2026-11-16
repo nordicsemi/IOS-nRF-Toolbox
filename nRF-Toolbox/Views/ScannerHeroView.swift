@@ -5,23 +5,31 @@ struct ScannerHeroView: View {
     let count: Int
 
     var body: some View {
-        VStack(spacing: 10) {
-            SonarView()
-                .frame(width: 150, height: 150)
+        VStack(spacing: 6) {
+            SonarView(tint: .nordicBlue)
+                .frame(width: 170, height: 170)
 
-            Text("Looking for devices")
-                .font(.system(.title3, design: .rounded).weight(.bold))
-
-            Text(count == 0 ? "Make sure your device is powered on and advertising." : (count == 1 ? "1 device nearby" : "\(count) devices nearby"))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            Text("\(count)")
+                .font(.system(size: 54, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(.white)
                 .contentTransition(.numericText(value: Double(count)))
-                .animation(.snappy, value: count)
+
+            Text(count == 1 ? "Device nearby" : "Devices nearby")
+                .font(.title3.weight(.bold))
+                .foregroundStyle(.white)
+
+            Text(count == 0 ? "Make sure your device is powered on and advertising." : "Scanning for Bluetooth LE advertisements")
+                .font(.subheadline)
+                .foregroundStyle(Color.inkMuted)
+                .multilineTextAlignment(.center)
+
+            SilkscreenLabel(text: "2.4 GHz · 40 channels · passive scan")
+                .padding(.top, 6)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 4)
-        .padding(.bottom, 8)
+        .padding(.bottom, 10)
+        .animation(.snappy, value: count)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())
     }

@@ -43,7 +43,11 @@ struct LogsScreen: View {
                 }
             }
             .applyTabBarMinimazeBehaviorIfAvailable()
+            .tint(Color.nordicGlow)
+            .toolbarBackground(.hidden, for: .tabBar)
         }
+        .background(OceanBackground())
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationTitle("Logs")
     }
 }

@@ -28,6 +28,7 @@ struct ScanResultList: View {
         let groups = cloud.group(viewModel.devices)
         let ordered = groups.inRange + groups.other
         List {
+            Group {
             Section {
                 ScannerHeroView(count: viewModel.devices.count)
             }
@@ -89,8 +90,11 @@ struct ScanResultList: View {
                     }
                 }
             }
+            }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
+        .oceanScreen()
         .animation(.snappy, value: viewModel.devices.map(\.id))
         .sensoryFeedback(.success, trigger: viewModel.connectedDevices.count) { old, new in new > old }
     }

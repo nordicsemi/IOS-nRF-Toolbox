@@ -16,14 +16,11 @@ struct SplashView: View {
     private static let canvasSize = CGSize(width: NordicLogoAnimation.viewport.width + 2 * margin,
                                            height: NordicLogoAnimation.viewport.height + 2 * margin)
     
-    @Environment(\.colorScheme) private var colorScheme
-    
     @State private var startDate = Date()
     
     var body: some View {
         ZStack {
-            Color(.systemBackground)
-                .ignoresSafeArea()
+            OceanBackground()
             
             TimelineView(.animation) { timeline in
                 let elapsed = timeline.date.timeIntervalSince(startDate)
@@ -43,7 +40,7 @@ struct SplashView: View {
     private func draw(in context: inout GraphicsContext, size: CGSize, at time: TimeInterval) {
         let canvas = Self.canvasSize
         let scale = min(size.width / canvas.width, size.height / canvas.height)
-        let textColor: Color = colorScheme == .dark ? .white : .black
+        let textColor: Color = .white
         context.scaleBy(x: scale, y: scale)
         context.translateBy(x: Self.margin, y: Self.margin)
         for (index, shape) in NordicLogoAnimation.shapes.enumerated() {

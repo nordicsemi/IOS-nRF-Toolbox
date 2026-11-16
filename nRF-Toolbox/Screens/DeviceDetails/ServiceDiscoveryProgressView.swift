@@ -21,37 +21,29 @@ struct ServiceDiscoveryProgressView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            ZStack {
-                Circle()
-                    .fill(Color.accentColor.opacity(0.15))
-                    .frame(width: 120, height: 120)
-                    .scaleEffect(isPulsing ? 1.15 : 0.85)
-                    .opacity(isPulsing ? 0.4 : 1)
-
-                Circle()
-                    .fill(Color.accentColor.opacity(0.25))
-                    .frame(width: 88, height: 88)
-
-                Image(systemName: "antenna.radiowaves.left.and.right")
-                    .font(.system(size: 34))
-                    .foregroundStyle(Color.accentColor)
-                    .symbolEffect(.variableColor.iterative, options: .repeating)
-            }
-            .padding(.top, 8)
+            SonarView(tint: .nordicBlue, symbol: "antenna.radiowaves.left.and.right")
+                .frame(width: 150, height: 150)
+                .padding(.top, 8)
 
             VStack(spacing: 8) {
                 Text("Setting up your device")
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.white)
 
                 Text("Discovering services and preparing the connection. This usually takes a few seconds.")
                     .font(.footnote)
-                    .foregroundStyle(Color.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
             }
 
-            ProgressView()
-                .progressViewStyle(.circular)
+            HStack(spacing: 8) {
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .tint(Color.nordicGlow)
+                SilkscreenLabel(text: "Services · Characteristics · Descriptors")
+            }
+            .opacity(isPulsing ? 1 : 0.7)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 32)

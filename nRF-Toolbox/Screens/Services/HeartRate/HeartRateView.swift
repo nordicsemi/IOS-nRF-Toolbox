@@ -17,74 +17,124 @@ struct HeartRateChart: View {
     
     @Environment(HeartRateViewModel.self) private var viewModel: HeartRateViewModel
 
+    private let tint = Color.red.mix(with: .nordicPink, by: 0.25)
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(viewModel.data.last?.measurement.heartRateValue ?? 0)")
-                    .font(.system(size: 52, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
+        let bpm = Int(viewModel.data.last?.measurement.heartRateValue ?? 0)
+        VStack(spacing: 14) {
+            VStack(spacing: 2) {
+                BeatingHeart(bpm: bpm)
                 
-                Text("BPM")
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(bpm)")
+                        .font(.system(size: 58, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .contentTransition(.numericText(value: Double(bpm)))
+                    
+                    Text("BPM")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(Color.inkMuted)
+                }
                 
-                Spacer()
-                
-                BeatingHeart(bpm: Int(viewModel.data.last?.measurement.heartRateValue ?? 0))
+                HeartRateZonePill(bpm: bpm)
+                    .padding(.top, 2)
             }
-            
-            HeartRateZonePill(bpm: Int(viewModel.data.last?.measurement.heartRateValue ?? 0))
+            .frame(maxWidth: .infinity)
         
             @Bindable var bindableVM = viewModel
+            let peak = viewModel.data.max(by: { $0.measurement.heartRateValue < $1.measurement.heartRateValue })
             Chart {
                 ForEach(viewModel.data, id: \.date) { value in
                     AreaMark(
                         x: .value("Date", value.date),
-                        y: .value("Heart Rate", value.measurement.heartRateValue)
+                        yStart: .value("Minimum", viewModel.lowest),
+                        yEnd: .value("Heart Rate", value.measurement.heartRateValue)
                     )
-                    .foregroundStyle(LinearGradient(colors: [Color.nordicRed.opacity(0.3), Color.nordicRed.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(LinearGradient(colors: [tint.opacity(0.42), tint.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                    .interpolationMethod(.catmullRom)
                     
                     LineMark(
                         x: .value("Date", value.date),
                         y: .value("Heart Rate", value.measurement.heartRateValue)
                     )
-                    .foregroundStyle(Color.nordicRed)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(tint.mix(with: .white, by: 0.3))
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.catmullRom)
                 }
-                .interpolationMethod(.catmullRom)
+                
+                if let peak, viewModel.data.count > 2 {
+                    PointMark(
+                        x: .value("Date", peak.date),
+                        y: .value("Heart Rate", peak.measurement.heartRateValue)
+                    )
+                    .symbolSize(40)
+                    .foregroundStyle(.white)
+                    .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                        VStack(spacing: 0) {
+                            Text("\(peak.measurement.heartRateValue)")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.white)
+                            Text("peak")
+                                .font(.caption2)
+                                .foregroundStyle(Color.inkMuted)
+                        }
+                    }
+                }
+                
+                if let last = viewModel.data.last {
+                    PointMark(
+                        x: .value("Date", last.date),
+                        y: .value("Heart Rate", last.measurement.heartRateValue)
+                    )
+                    .symbol {
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 11, height: 11)
+                            .overlay(Circle().stroke(tint, lineWidth: 3))
+                            .shadow(color: tint, radius: 6)
+                    }
+                }
             }
-            .frame(height: 160)
+            .shadow(color: tint.opacity(0.5), radius: 6)
+            .frame(height: 170)
             .chartXScale(domain: [viewModel.minDate, viewModel.maxDate], range: .plotDimension(padding: 8))
             .chartXAxis(.hidden)
             .chartYScale(domain: [viewModel.lowest, viewModel.highest], range: .plotDimension(padding: 8))
             .chartYAxis {
                 AxisMarks(position: .trailing) { _ in
-                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
-                        .foregroundStyle(.quaternary)
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                        .foregroundStyle(Color.white.opacity(0.08))
                     AxisValueLabel()
                         .font(.caption2)
+                        .foregroundStyle(Color.inkMuted)
                 }
             }
             .chartScrollableAxes(.horizontal)
             .chartXVisibleDomain(length: viewModel.visibleDomain)
             .chartScrollPosition(x: $bindableVM.scrollPosition)
             
+            HStack {
+                SilkscreenLabel(text: "HR Measurement · 0x2A37")
+                Spacer()
+                SilkscreenLabel(text: "\(viewModel.data.count) samples", tint: tint.mix(with: .white, by: 0.3))
+            }
+            
             let lastMeasurement = viewModel.data.last
-            let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
-            LazyVGrid(columns: columns, spacing: 12) {
+            let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+            LazyVGrid(columns: columns, spacing: 10) {
                 if let lastMeasurement {
                     StatTile(title: "Sensor Contact",
                              value: lastMeasurement.measurement.sensorContact.description,
-                             systemImage: "hand.rays.fill", tint: .nordicLake, compact: true)
+                             systemImage: "hand.rays.fill", tint: .nordicGlow, compact: true)
                     
                     StatTile(title: "Burnt Calories",
                              value: "\(lastMeasurement.measurement.energyExpended ?? 0)",
-                             systemImage: "bolt.fill", tint: .nordicFall)
+                             systemImage: "bolt.fill", tint: .nordicSand)
                     
                     StatTile(title: "RR Intervals",
                              value: "\(lastMeasurement.measurement.intervals?.count ?? 0)",
-                             systemImage: "arrow.left.and.right.circle", tint: .nordicRed)
+                             systemImage: "arrow.left.and.right.circle", tint: tint)
                 }
                 
                 if let sensorLocation = viewModel.location {
@@ -95,7 +145,7 @@ struct HeartRateChart: View {
             
             RefreshCaloriesCounterView()
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
     }
 }
 
@@ -108,23 +158,32 @@ struct RefreshCaloriesCounterView: View {
     var body: some View {
         if (viewModel.caloriesResetState != .unavailable) {
             HStack {
-                Spacer() // Pushes the button to the right
+                Spacer()
                 
-                ZStack {
+                if viewModel.caloriesResetState == .inProgress {
                     ProgressView()
-                        .fixedCircularProgressView()
-                        .centered()
-                        .listRowSeparator(.hidden)
-                        .hidden(viewModel.caloriesResetState != .inProgress)
-                    
-                    Button("Reset calories") {
+                        .tint(Color.nordicSand)
+                        .frame(height: 36)
+                } else if viewModel.caloriesResetState == .available {
+                    Button {
                         viewModel.resetMeasurement()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.counterclockwise")
+                            Text("Reset calories")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.nordicSand)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background {
+                            Capsule(style: .continuous)
+                                .fill(Color.nordicSand.opacity(0.14))
+                                .overlay(Capsule(style: .continuous).strokeBorder(Color.nordicSand.opacity(0.35), lineWidth: 0.75))
+                        }
                     }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.small)
-                    .hidden(viewModel.caloriesResetState != .available)
-                }.fixedSize()
+                    .buttonStyle(PressableCardStyle())
+                }
             }.alert("Error occured",isPresented: $showAlert, actions: {
                 Button("OK") {
                     viewModel.clearControlPointError()
@@ -159,7 +218,7 @@ struct HeartRateView: View {
     
     var body: some View {
         if viewModel.data.isEmpty {
-            NoContentView(title: "No Heart Rate Data", systemImage: "waveform.path.ecg.rectangle")
+            HeartRateEmptyState()
         } else {
             HeartRateChart()
         }
@@ -208,7 +267,7 @@ private struct HeartRateZonePill: View {
     
     private var zone: (String, String, Color) {
         switch bpm {
-        case ..<1: ("Waiting for data", "hourglass", .secondary)
+        case ..<1: ("Waiting for data", "hourglass", .nordicGlow)
         case ..<60: ("Resting", "moon.zzz.fill", .indigo)
         case ..<100: ("Normal", "checkmark.circle.fill", .green)
         case ..<140: ("Fat burn", "flame.fill", .orange)
@@ -221,5 +280,20 @@ private struct HeartRateZonePill: View {
         StatusPill(text: LocalizedStringKey(zone.0), systemImage: zone.1, tint: zone.2)
             .contentTransition(.interpolate)
             .animation(.smooth, value: zone.0)
+    }
+}
+
+private struct HeartRateEmptyState: View {
+    
+    var body: some View {
+        VStack(spacing: 10) {
+            IconTile(systemName: "waveform.path.ecg.rectangle", tint: .red, size: 52)
+            Text("No Heart Rate Data")
+                .font(.headline)
+                .foregroundStyle(.white)
+            SilkscreenLabel(text: "Waiting for notifications · 0x2A37")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
     }
 }

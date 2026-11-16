@@ -22,27 +22,35 @@ struct CrashDetailScreen: View {
 
     var body: some View {
         List {
-            Section {
-                CrashHero(crash: crash, detail: detail)
-            }
-
-            if let detail {
-                CrashDetailSections(detail: detail, selectedThreadID: $selectedThreadID)
-            } else if let errorMessage {
+            Group {
                 Section {
-                    CloudErrorRow(message: errorMessage)
+                    CrashHero(crash: crash, detail: detail)
+                }
 
-                    CloudSecondaryButton(title: "Retry", systemImage: "arrow.clockwise") {
-                        Task { await load() }
+                if let detail {
+                    CrashDetailSections(detail: detail, selectedThreadID: $selectedThreadID)
+                } else if let errorMessage {
+                    Section {
+                        CloudErrorRow(message: errorMessage)
+
+                        CloudSecondaryButton(title: "Retry", systemImage: "arrow.clockwise") {
+                            Task { await load() }
+                        }
+                    }
+                } else {
+                    Section {
+                        CloudLoadingRow(text: "Loading crash details…")
                     }
                 }
-            } else {
-                Section {
-                    CloudLoadingRow(text: "Loading crash details…")
-                }
             }
+            .glassRows()
         }
         .listStyle(.insetGrouped)
+        .oceanScreen()
+        .presentationBackground {
+            OceanBackground(showsTraces: false)
+        }
+        .presentationCornerRadius(34)
         .animation(.smooth, value: detail)
         .navigationTitle(crash.title ?? crash.reason ?? "Crash")
         .navigationBarTitleDisplayMode(.inline)
@@ -175,7 +183,7 @@ struct CrashDetailSections: View {
                     TileLabel(title: "Message", systemImage: "text.quote", tint: .nordicFall)
                     Text(message)
                         .font(.callout.monospaced())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                         .textSelection(.enabled)
                         .padding(.leading, 42)
                 }
@@ -212,7 +220,7 @@ struct CrashDetailSections: View {
 
                 if thread.frames.isEmpty {
                     Text("No stack trace available for this thread")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                 }
 
                 ForEach(Array(thread.frames.enumerated()), id: \.offset) { offset, frame in
@@ -234,7 +242,7 @@ struct CrashDetailSections: View {
                 ForEach(detail.faultNotes, id: \.self) { note in
                     Label(note, systemImage: "info.circle.fill")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                 }
             }
         }
@@ -263,14 +271,14 @@ struct CrashDetailSections: View {
                                     .frame(width: 3)
                                 Text(line.text)
                                     .font(.caption.monospaced())
-                                    .foregroundStyle(line.level == nil ? .secondary : color(for: line.level))
+                                    .foregroundStyle(line.level == nil ? Color.inkMuted : color(for: line.level))
                                     .textSelection(.enabled)
                             }
                         }
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 } label: {
                     TileLabel(title: LocalizedStringKey("Device log (\(detail.logs.count) lines)"), systemImage: "doc.plaintext.fill", tint: .nordicMiddleGrey)
                 }
@@ -289,7 +297,7 @@ struct CrashDetailSections: View {
 
                         Text(buildID)
                             .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.inkMuted)
                             .lineLimit(1)
                             .truncationMode(.middle)
                             .textSelection(.enabled)
@@ -316,7 +324,7 @@ struct CrashDetailSections: View {
         switch level?.uppercased() {
         case "ERROR": Color.nordicRed
         case "WARNING": Color.nordicFall
-        default: Color(uiColor: .systemGray3)
+        default: Color.inkFaint
         }
     }
 }
@@ -343,7 +351,7 @@ private struct StackUsageRow: View {
                 Spacer()
                 Text("\(used) of \(total) bytes")
                     .font(.callout.monospaced())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
             }
             ProgressView(value: fraction)
                 .tint(tint)
@@ -375,7 +383,7 @@ private struct FrameRow: View {
                     }
                 if !isLast {
                     Rectangle()
-                        .fill(Color(uiColor: .separator))
+                        .fill(Color.glassStroke)
                         .frame(width: 1.5)
                         .frame(maxHeight: .infinity)
                         .padding(.vertical, 2)
@@ -385,24 +393,24 @@ private struct FrameRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(frame.function ?? "unknown")
                     .font(.callout.monospaced().weight(isTop ? .semibold : .regular))
-                    .foregroundStyle(isTop && highlight ? Color.nordicRed : .primary)
+                    .foregroundStyle(isTop && highlight ? Color.nordicRed.mix(with: .white, by: 0.2) : .white)
                     .textSelection(.enabled)
 
                 HStack(spacing: 8) {
                     if let location = frame.location {
                         Label(location, systemImage: "doc")
-                            .labelStyle(TintedIconLabelStyle(tint: .secondary))
+                            .labelStyle(TintedIconLabelStyle(tint: Color.inkMuted))
                     }
 
                     Spacer(minLength: 0)
 
                     if let address = frame.address {
                         Text(address)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(Color.inkFaint)
                     }
                 }
                 .font(.caption.monospaced())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.inkMuted)
             }
             .padding(.bottom, isLast ? 0 : 10)
         }
@@ -420,7 +428,7 @@ private struct RegisterGrid: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(register.name)
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkMuted)
                     Text(register.value)
                         .font(.footnote.monospaced())
                         .lineLimit(1)
@@ -430,7 +438,7 @@ private struct RegisterGrid: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
-                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         }
         .padding(.vertical, 4)

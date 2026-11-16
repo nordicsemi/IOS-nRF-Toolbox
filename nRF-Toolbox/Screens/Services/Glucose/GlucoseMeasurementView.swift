@@ -36,42 +36,51 @@ struct GlucoseMeasurementView: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                if let measurement {
-                    Text(String(format: "%.2f", measurement.value))
-                        .font(.system(.largeTitle, design: .rounded).weight(.semibold))
-                        .monospacedDigit()
-                    + Text(" \(measurement.unit.symbol)")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundColor(.secondary)
-                }
-                
-                Spacer()
-                
-                StatusPill(text: "# \(sequenceNumber)", tint: .nordicRed)
-            }
+        HStack(alignment: .top, spacing: 14) {
+            IconTile(systemName: "drop.fill", tint: .orange, size: 38)
             
-            VStack(alignment: .leading, spacing: 4.0) {
-                if let sensor {
-                    Label(sensor, systemImage: "tag")
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    if let measurement {
+                        Text(String(format: "%.2f", measurement.value))
+                            .font(.system(size: 28, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                        Text(measurement.unit.symbol)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.inkMuted)
+                    } else {
+                        Text("N/A")
+                            .font(.system(size: 28, weight: .bold))
+                            .foregroundStyle(Color.inkMuted)
+                    }
+                    
+                    Spacer()
+                    
+                    SilkscreenLabel(text: "SEQ \(sequenceNumber)", tint: .nordicSand)
                 }
                 
-                if let location {
-                    Label(location, systemImage: "figure.dance")
+                VStack(alignment: .leading, spacing: 4) {
+                    if let sensor {
+                        Label(sensor, systemImage: "tag.fill")
+                    }
+                    
+                    if let location {
+                        Label(location, systemImage: "figure.dance")
+                    }
+                    
+                    if let status {
+                        Label(status, systemImage: "info.bubble.fill")
+                    }
+                    
+                    Label(dateString, systemImage: "clock.fill")
                 }
-                
-                if let status {
-                    Label(status, systemImage: "info.bubble")
-                }
-                
-                Label(dateString, systemImage: "clock")
+                .font(.footnote)
+                .labelStyle(.fixedIconSize(CGSize(asSquare: 14.0)))
+                .foregroundStyle(Color.inkMuted)
             }
-            .font(.footnote)
-            .labelStyle(.fixedIconSize(CGSize(asSquare: 14.0)))
-            .foregroundStyle(.secondary)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
     }
 }
 

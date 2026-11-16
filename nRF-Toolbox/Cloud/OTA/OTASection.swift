@@ -119,7 +119,7 @@ struct OTAContent: View {
                     .labelStyle(TintedIconLabelStyle(tint: .indigo))
                 Text(release.notes)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)

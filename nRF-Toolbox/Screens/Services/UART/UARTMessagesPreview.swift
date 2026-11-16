@@ -44,21 +44,24 @@ struct UARTMessagesPreview: View {
                 ZStack {
                     Image(systemName: "bubble.left.fill")
                         .font(.system(size: 30))
-                        .foregroundStyle(Color(uiColor: .systemGray4))
+                        .foregroundStyle(Color.white.opacity(0.18))
                         .offset(x: -14, y: -6)
                     Image(systemName: "bubble.right.fill")
                         .font(.system(size: 30))
-                        .foregroundStyle(Color.accentColor.gradient)
+                        .foregroundStyle(LinearGradient(colors: [Color.nordicGlow, Color.nordicBlue], startPoint: .top, endPoint: .bottom))
+                        .shadow(color: Color.nordicBlue.opacity(0.5), radius: 8)
                         .offset(x: 14, y: 8)
                 }
                 .frame(height: 56)
                 
                 Text("No messages yet")
                     .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
                 Text("Messages you send and receive will appear here.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.inkMuted)
                     .multilineTextAlignment(.center)
+                SilkscreenLabel(text: "RX 0x0003 · TX 0x0002")
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
