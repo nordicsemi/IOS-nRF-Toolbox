@@ -55,7 +55,6 @@ struct CGMSView: View {
                     await viewModel.requestRecords(mode.recordOperator)
                 }
             }
-            .labeledContentStyle(.accentedContent)
     }
     
     @ViewBuilder

@@ -43,15 +43,21 @@ struct UARTPresetControlView: View {
             VStack(spacing: 16) {
                 ShareLink(item: viewModel.selectedPresets.url) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.title2)
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
                 }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.circle)
                 
                 Button {
                     viewModel.showEditPresetsSheet = true
                 } label: {
                     Image(systemName: "gear")
-                        .font(.title2)
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
                 }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.circle)
                 .tint(.primary)
 
                 if viewModel.isPlayInProgress {
@@ -59,18 +65,22 @@ struct UARTPresetControlView: View {
                         viewModel.stop()
                     } label: {
                         Image(systemName: "stop")
-                            .font(.title2)
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
                     }
-                    .tint(.nordicBlue)
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
                     .environment(\.isEnabled, true)
                 } else {
                     Button {
                         viewModel.play()
                     } label: {
                         Image(systemName: "play")
-                            .font(.title2)
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
                     }
-                    .tint(.nordicBlue)
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
                 }
             }
         }

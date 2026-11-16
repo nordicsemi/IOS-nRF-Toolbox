@@ -61,7 +61,6 @@ struct UARTEditPresetsView: View {
                 Button("Add Delay") {
                     sequence.append(.delay(1))
                 }
-                .tint(.universalAccentColor)
                 .centered()
             }
         }

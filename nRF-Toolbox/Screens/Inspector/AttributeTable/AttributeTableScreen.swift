@@ -59,12 +59,16 @@ struct AttributeTableView: View {
             // "Fix" for DisclosureGroup not expanding for all Service(s). Which is, the last item will
             // fade in/out instead of expanding. So we need to add a static element at the bottom.
             Section("Troubleshooting") {
-                Label("If you can't find your service, turn off and on Bluetooth from Settings (not Control Center).",
-                      systemImage: "exclamationmark.magnifyingglass")
-                    .foregroundStyle(Color.secondary)
-                    .font(.caption)
+                Label {
+                    Text("If you can't find your service, turn off and on Bluetooth from Settings (not Control Center).")
+                        .foregroundStyle(.secondary)
+                        .font(.footnote)
+                } icon: {
+                    IconTile(systemName: "exclamationmark.magnifyingglass", tint: .nordicMiddleGrey)
+                }
             }
         }
+        .listStyle(.insetGrouped)
     }
 }
 

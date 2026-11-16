@@ -28,7 +28,7 @@ struct AnalyticsPermissionSwitchDialog: View {
             VStack(spacing: 24) {
                 AnalyticsHeroHeader(
                     icon: isEnabled ? "chart.line.uptrend.xyaxis" : "chart.line.flattrend.xyaxis",
-                    tint: isEnabled ? .nordicBlue : .nordicMiddleGrey,
+                    tint: isEnabled ? .accentColor : .nordicMiddleGrey,
                     title: AnalyticsString.switchTitle.rawValue,
                     subtitle: AnalyticsString.switchSubtitle.rawValue
                 )
@@ -59,7 +59,8 @@ struct AnalyticsPermissionSwitchDialog: View {
                 Button {
                     dismiss()
                 } label: {
-                    Image(systemName: "chevron.down")
+                    Label("Close", systemImage: "xmark")
+                        .labelStyle(.iconOnly)
                 }
             }
         }
@@ -77,7 +78,6 @@ struct AnalyticsPermissionSwitchDialog: View {
                         .foregroundStyle(.primary)
                 }
             }
-            .tint(.universalAccentColor)
             .accessibilityIdentifier("analytics_toggle")
             .padding(16)
 

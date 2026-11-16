@@ -20,8 +20,9 @@ struct UARTView: View {
     // MARK: view
     
     var body: some View {
-        Text("Latest Messages")
-            .font(.title2.bold())
+        Label("Latest Messages", systemImage: "bubble.left.and.bubble.right.fill")
+            .font(.headline)
+            .listRowSeparator(.hidden)
         
         UARTMessagesPreview(viewModel.messages.suffix(4))
         
@@ -32,6 +33,5 @@ struct UARTView: View {
             UARTMessagesList()
                 .environment(viewModel)
         }
-        .foregroundStyle(Color.universalAccentColor)
     }
 }

@@ -35,17 +35,21 @@ struct GlucoseMeasurementView: View {
         self.dateString = dateString
     }
     
-    // MARK: view
-    
     var body: some View {
-        VStack(alignment: .leading, spacing: 4.0) {
-            HStack {
-                BadgeView(name: "# \(sequenceNumber)")
-                
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
                 if let measurement {
-                    Text(String(format: "%.2f \(measurement.unit.symbol)", measurement.value))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(String(format: "%.2f", measurement.value))
+                        .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                        .monospacedDigit()
+                    + Text(" \(measurement.unit.symbol)")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundColor(.secondary)
                 }
+                
+                Spacer()
+                
+                StatusPill(text: "# \(sequenceNumber)", tint: .nordicRed)
             }
             
             VStack(alignment: .leading, spacing: 4.0) {
@@ -60,27 +64,17 @@ struct GlucoseMeasurementView: View {
                 if let status {
                     Label(status, systemImage: "info.bubble")
                 }
-            }
-            .font(.caption)
-            .labelStyle(.fixedIconSize(CGSize(asSquare: 12.0)))
-            .foregroundStyle(.secondary)
-            .padding(.leading, 8.0)
-            .padding(.top, 4.0)
-            
-            HStack {
-                DotView(.nordicRed)
                 
-                Text(dateString)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .foregroundStyle(.secondary)
+                Label(dateString, systemImage: "clock")
             }
-            .padding(.leading, 10.0)
+            .font(.footnote)
+            .labelStyle(.fixedIconSize(CGSize(asSquare: 14.0)))
+            .foregroundStyle(.secondary)
         }
+        .padding(.vertical, 4)
     }
 }
 
-
-// MARK: - FixedIconSize
 
 extension LabelStyle where Self == FixedIconSize {
     

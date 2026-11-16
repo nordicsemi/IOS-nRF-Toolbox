@@ -36,7 +36,7 @@ struct CrashDetailScreen: View {
                     Button("Retry") {
                         Task { await load() }
                     }
-                    .foregroundStyle(Color.universalAccentColor)
+                    .foregroundStyle(Color.accentColor)
                 }
             } else {
                 Section {

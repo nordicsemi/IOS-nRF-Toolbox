@@ -46,7 +46,9 @@ struct StateViews {
                         // No-op.
                     }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
             }
             .padding()
         }
@@ -67,7 +69,9 @@ struct StateViews {
                     guard let settingsURL = URL(string: "App-Prefs:root=General") else { return }
                     UIApplication.shared.open(settingsURL, options: [:], completionHandler: nil)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
             }
             .padding()
         }

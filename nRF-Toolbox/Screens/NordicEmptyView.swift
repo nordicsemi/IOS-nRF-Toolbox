@@ -16,11 +16,17 @@ struct NordicEmptyView: View {
     // MARK: view
     
     var body: some View {
-        AppIconView()
-            .grayscale(1.0)
-            .frame(width: 100, height: 100)
-            .cornerRadius(8.0)
-            .centered()
-            .background(Color.secondarySystemBackground)
+        VStack(spacing: 16) {
+            AppIconView()
+                .frame(width: 96, height: 96)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .shadow(color: .black.opacity(0.15), radius: 12, y: 6)
+            
+            Text("Select a device or open the Scanner")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground))
     }
 }

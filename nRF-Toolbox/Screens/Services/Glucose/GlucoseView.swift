@@ -80,7 +80,6 @@ struct GlucoseView: View {
             .onChange(of: viewMode) {
                 viewModel.requestRecords(viewMode.recordOperator)
             }
-            .labeledContentStyle(.accentedContent)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

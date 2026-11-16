@@ -61,6 +61,8 @@ struct LabeledValueView: View {
 
             Spacer()
             Text(someValue.value)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
         }
         .disabled(!someValue.isActive)
     }

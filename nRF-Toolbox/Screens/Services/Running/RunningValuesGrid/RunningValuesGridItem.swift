@@ -34,17 +34,7 @@ struct RunningValuesGridItem: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading) {
-            Text(title.uppercased())
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            HStack(alignment: .lastTextBaseline) {
-                Text(value)
-                    .font(.title)
-                    .fontWeight(.bold)
-                unit.map { Text($0) }
-            }
-        }
+        StatTile(title: title, value: value, unit: unit)
     }
 }
 

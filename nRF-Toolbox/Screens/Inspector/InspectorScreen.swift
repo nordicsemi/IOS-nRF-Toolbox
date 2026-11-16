@@ -48,8 +48,7 @@ struct InspectorScreen: View {
                 NavigationLink {
                     AttributeTableScreen(deviceViewModel.attributeTable)
                 } label: {
-                    Label("Attribute Table", systemImage: "list.dash")
-                        .setAccent(.nordicBlue)
+                    TileLabel(title: "Attribute Table", systemImage: "list.bullet.indent", tint: .nordicLake)
                 }
             }
             
@@ -77,14 +76,17 @@ struct InspectorScreen: View {
                 }
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle("Device Inspector")
-        .toolbarRole(.navigationStack)
+        .navigationBarTitleDisplayMode(.inline)
+        .presentationDragIndicator(.visible)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button {
                     dismiss()
                 } label: {
-                    Image(systemName: "chevron.down")
+                    Label("Close", systemImage: "xmark")
+                        .labelStyle(.iconOnly)
                 }
             }
         }

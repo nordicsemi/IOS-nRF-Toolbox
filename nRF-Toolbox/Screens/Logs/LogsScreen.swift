@@ -43,7 +43,6 @@ struct LogsScreen: View {
                 }
             }
             .applyTabBarMinimazeBehaviorIfAvailable()
-            .tint(.universalAccentColor)
         }
         .navigationTitle("Logs")
     }

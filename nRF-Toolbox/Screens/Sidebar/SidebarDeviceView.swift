@@ -31,18 +31,21 @@ struct SidebarDeviceView: View {
     // MARK: view
     
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 6) {
             ScanResultItem(name: device.name ?? "Unnamed", services: device.services, isScanner: false)
             
             switch device.status {
-            case .connected, .userInitiatedDisconnection, .connecting:
-                EmptyView()
+            case .connected:
+                StatusPill(text: "Connected", systemImage: "checkmark.circle.fill", tint: .nordicPower)
+            case .connecting:
+                StatusPill(text: "Connecting", systemImage: "ellipsis.circle.fill", tint: .nordicSun)
+            case .userInitiatedDisconnection:
+                StatusPill(text: "Disconnecting", systemImage: "ellipsis.circle.fill", tint: .nordicSun)
             case .error(let error):
-                Label("Error: \(error.localizedDescription)", systemImage: "exclamationmark.circle")
-                    .accentColor(.nordicRed)
+                Label("Error: \(error.localizedDescription)", systemImage: "exclamationmark.circle.fill")
+                    .foregroundStyle(Color.nordicRed)
                     .font(.caption)
             }
         }
     }
 }
-

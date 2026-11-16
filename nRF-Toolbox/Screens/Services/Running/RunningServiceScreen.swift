@@ -37,7 +37,8 @@ struct RunningServiceView: View {
             Button("Sensor Calibration", systemImage: "lines.measurement.horizontal") {
                 showSensorCalibration = true
             }
-            .foregroundStyle(Color.universalAccentColor)
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
             .sheet(isPresented: $showSensorCalibration, content: {
                 if let viewModel = environment.sensorCalibrationViewModel {
                     NavigationStack {

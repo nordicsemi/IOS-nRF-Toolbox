@@ -25,7 +25,6 @@ struct CrashListScreen: View {
         List {
             if viewModel.isLoading {
                 IndeterminateProgressView()
-                    .accentColor(.universalAccentColor)
             }
             
             ForEach(crashes) { crash in

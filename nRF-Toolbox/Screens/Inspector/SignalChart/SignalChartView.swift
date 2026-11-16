@@ -38,13 +38,19 @@ struct SignalChart: View {
     @Environment(Env.self) private var environment: Env
     
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("RSSI")
-                .font(.title2.bold())
-            
-            Text("Updated once per second")
-                .foregroundStyle(.secondary)
-                .font(.caption)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                IconTile(systemName: "wifi", tint: .nordicLake)
+                
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("RSSI")
+                        .font(.headline)
+                    
+                    Text("Updated once per second")
+                        .foregroundStyle(.secondary)
+                        .font(.caption)
+                }
+            }
             
             if #available(iOS 17, macOS 14, *) {
                 scalableChart()
@@ -52,7 +58,7 @@ struct SignalChart: View {
                 pureChart()
             }
         }
-        .padding(.vertical)
+        .padding(.vertical, 4)
     }
     
     @available(macOS 14.0, *)
@@ -75,5 +81,6 @@ struct SignalChart: View {
         }
         .chartXAxis(.hidden)
         .chartYScale(domain: [environment.lowest, environment.highest], range: .plotDimension(padding: 8))
+        .frame(height: 180)
     }
 }

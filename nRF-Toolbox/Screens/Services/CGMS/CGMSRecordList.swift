@@ -35,12 +35,9 @@ struct CGMSRecordList: View {
                 } else if viewModel.records.isEmpty {
                     NoContentView(title: "No Records", systemImage: "drop.fill", description: "No Glucose Measurements have been received yet.")
                 }
-            } header: {
-                Text("")
             } footer: {
                 Text("\(viewModel.records.count) Records")
-                    .foregroundStyle(Color.nordicMiddleGrey)
-                    .font(.caption)
+                    .font(.footnote)
             }
         }
         .navigationTitle("Glucose Records")

@@ -38,7 +38,7 @@ struct RootNavigationView: View {
         NavigationSplitView(columnVisibility: $visibility, preferredCompactColumn: $preferredCompactColumn) {
             SidebarView()
                 .navigationTitle("nRF Toolbox")
-                .navigationBarTitleDisplayMode(.inline)
+                .navigationBarTitleDisplayMode(.large)
                 .navigationSplitViewColumnWidth(ideal: 420.0)
                 .environment(connectedDevicesViewModel)
         } detail: {
@@ -100,12 +100,11 @@ struct RootNavigationView: View {
             NavigationStack {
                 AboutView()
             }
-            .setupTranslucentBackground()
+            .presentationDragIndicator(.visible)
         }
         .onAppear {
             connectedDevicesViewModel.setupManager()
         }
-        .accentColor(.white)
         .environment(rootViewModel)
     }
 }

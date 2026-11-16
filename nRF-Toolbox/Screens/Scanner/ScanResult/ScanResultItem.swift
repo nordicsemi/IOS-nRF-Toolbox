@@ -35,26 +35,30 @@ struct ScanResultItem: View {
     // MARK: view
     
     var body: some View {
-        HStack {
-            Label {
-                VStack(alignment: .leading) {
-                    Text(name ?? "Unnamed Device")
-                        .foregroundColor(isScanner ? (name == nil ? .secondary : .primary) : nil)
-                    
-                    if hasSupportedServices {
-                        ServiceBadgeGroup(services)
-                    }
+        HStack(spacing: 12) {
+            IconTile(systemName: "cpu", tint: isScanner ? .accentColor : .nordicLake, size: 36)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(name ?? "Unnamed Device")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(isScanner && name == nil ? .secondary : .primary)
+                    .lineLimit(1)
+
+                if hasSupportedServices {
+                    ServiceBadgeGroup(services)
                 }
-            } icon: {
-                Image(systemName: "cpu")
-                    .foregroundColor(isScanner ? Color.universalAccentColor : nil)
             }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .padding(.trailing, 8)
-            .padding(.bottom, hasSupportedServices ? 6 : 0)
-            
-            ProgressView()
-                .opacity(inProgress ? 1.0 : 0.0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if inProgress {
+                ProgressView()
+            } else if isScanner {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
         }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
     }
 }

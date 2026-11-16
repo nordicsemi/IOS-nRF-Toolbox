@@ -24,25 +24,28 @@ struct LogsPreviewScreen: View {
         @Bindable var viewModel = viewModel
         VStack {
             HStack {
-                ZStack(alignment: .leading) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
                     
-                    BlinkingCursorView().hidden(!viewModel.searchText.isEmpty)
-
-                    HStack(spacing: 0) {
-                        TextField("Search logs", text: $viewModel.searchText, prompt: Text("Search logs...")).focused($isFocused).tint(.clear)
-                        BlinkingCursorView().padding(.leading, 6).hidden()
-                    }
+                    TextField("Search logs", text: $viewModel.searchText, prompt: Text("Search logs..."))
+                        .focused($isFocused)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
                     
-                    HStack(spacing: 0) {
-                        Text(viewModel.searchText).lineLimit(1).hidden()
-                        BlinkingCursorView().padding(.leading, 2).hidden(viewModel.searchText.isEmpty)
+                    if !viewModel.searchText.isEmpty {
+                        Button {
+                            viewModel.searchText = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.tertiary)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-                .padding()
-                .background(
-                    RoundedRectangle(cornerRadius: 24)
-                        .fill(Color(.systemGray5))
-                )
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Capsule(style: .continuous).fill(Color(.tertiarySystemFill)))
                 
                 Picker("Color", selection: $viewModel.selectedLogLevel, content: {
                     ForEach(LogLevel.allCases) { log in
@@ -59,12 +62,13 @@ struct LogsPreviewScreen: View {
                         scrollPosition.scrollTo(edge: .bottom)
                     }
                 } label: {
-                    ZStack {
-                        Image(systemName: followLatest ? "lock" : "lock.slash")
-                    }.frame(width: 24, height: 24)
+                    Image(systemName: followLatest ? "arrow.down.to.line.circle.fill" : "arrow.down.to.line.circle")
+                        .font(.title2)
+                        .frame(width: 28, height: 28)
                 }
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.vertical, 8)
 
             LoadingListContainer(data: viewModel.logs) { logs in
                 let firstID = logs.first?.id
@@ -91,7 +95,6 @@ struct LogsPreviewScreen: View {
                 .onAppear {
                     scrollPosition.scrollTo(edge: .bottom)
                 }
-                .searchable(text: $viewModel.searchText)
                 .defaultScrollAnchor(.bottom)
                 .scrollPosition($scrollPosition)
                 .onChange(of: viewModel.logs) { _, newValue in
@@ -127,7 +130,7 @@ private struct LoadingListContainer<Data, Content: View>: View {
         if let data = data {
             if data.isEmpty {
                 Text("No records")
-                    .foregroundColor(Color(.systemGray2))
+                    .foregroundStyle(.secondary)
                     .padding()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -179,10 +182,8 @@ private struct LogLevelItem: View {
         Text(level.name)
             .foregroundColor(Color.white)
             .font(.system(.caption2, design: .monospaced))
-            .padding(6)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(level.color)
-            )
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule(style: .continuous).fill(level.color))
     }
 }

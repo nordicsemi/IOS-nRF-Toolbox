@@ -23,13 +23,15 @@ struct UARTMessagesList: View {
         @Bindable var bindableVM = viewModel
         ScrollViewReader { proxy in
             List {
-                Section("Oldest First") {
+                Section {
                     ForEach(viewModel.messages, id: \.timestamp) { message in
                         UARTMessageView(message)
                             .listRowSeparator(.hidden)
                     }
                     
-                    Text("...")
+                    Color.clear
+                        .frame(height: 1)
+                        .listRowSeparator(.hidden)
                         .id(Date.Pongo)
                         .onChange(of: viewModel.messages.count, initial: false) { _, _  in
                             withAnimation {
@@ -38,20 +40,21 @@ struct UARTMessagesList: View {
                         }
                 }
             }
-            .listRowInsets(EdgeInsets(top: 0.0, leading: 0.0, bottom: 0.0, trailing: 0.0))
+            .listStyle(.plain)
             .listRowSpacing(0.0)
             
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 12) {
                 UARTPresetsMainView()
+                
+                UARTSendMessageView()
             }
-            .padding(.horizontal, 20)
-            
-            UARTSendMessageView()
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 12)
+            .background(.bar)
         }
         .navigationTitle("UART Messages")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {

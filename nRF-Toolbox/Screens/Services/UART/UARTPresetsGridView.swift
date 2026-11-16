@@ -32,9 +32,8 @@ struct UARTPresetsGridView: View {
                         } label: {
                             Image(systemName: presets.commands[row * 3 + col].symbol)
                                 .symbolRenderingMode(.hierarchical)
-                                .font(.system(size: 32))
-                                .frame(size: CGSize(asSquare: 40.0))
-                                .padding(8)
+                                .font(.system(size: 26, weight: .semibold))
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
                         .simultaneousGesture(LongPressGesture().onEnded { _ in
                             onLongPress(row * 3 + col)
@@ -42,8 +41,10 @@ struct UARTPresetsGridView: View {
                         .simultaneousGesture(TapGesture().onEnded {
                             onTap(row * 3 + col)
                         })
-                        .tint(presets.commands[row * 3 + col].data != nil ? .universalAccentColor : .secondary)
+                        .tint(presets.commands[row * 3 + col].data != nil ? .accentColor : .secondary)
                         .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.roundedRectangle(radius: 16))
+                        .aspectRatio(1, contentMode: .fit)
                     }
                 }
             }

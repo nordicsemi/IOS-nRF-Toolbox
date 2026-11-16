@@ -23,17 +23,25 @@ struct BlinkyView: View {
         LabeledContent {
             @Bindable var bindableVm = viewModel
             Toggle(viewModel.isLedOn ? "ON" : "OFF", isOn: $bindableVm.isLedOn)
-                .tint(.universalAccentColor)
         } label: {
-            Label("LED State", systemImage: viewModel.isLedOn ? "lightbulb.max.fill" : "lightbulb")
-                .setAccent(Color.universalAccentColor)
+            Label {
+                Text("LED State")
+            } icon: {
+                IconTile(systemName: viewModel.isLedOn ? "lightbulb.max.fill" : "lightbulb",
+                         tint: viewModel.isLedOn ? .nordicSun : .nordicMiddleGrey)
+            }
         }
         
         LabeledContent {
-            Text(viewModel.isButtonPressed ? "Pressed" : "Released")
+            StatusPill(text: viewModel.isButtonPressed ? "Pressed" : "Released",
+                       tint: viewModel.isButtonPressed ? .accentColor : .nordicMiddleGrey)
         } label: {
-            Label("Button State", systemImage: viewModel.isButtonPressed ? "button.horizontal.fill" : "button.horizontal")
-                .setAccent(Color.universalAccentColor)
+            Label {
+                Text("Button State")
+            } icon: {
+                IconTile(systemName: viewModel.isButtonPressed ? "button.horizontal.fill" : "button.horizontal",
+                         tint: viewModel.isButtonPressed ? .accentColor : .nordicMiddleGrey)
+            }
         }
     }
 }

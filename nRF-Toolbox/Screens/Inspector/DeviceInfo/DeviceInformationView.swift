@@ -49,14 +49,14 @@ struct DeviceInformationCharacteristicView: View {
     // MARK: view
     
     var body: some View {
-        HStack {
-            Text(characteristic.name)
-            
-            Spacer()
-            
+        LabeledContent {
             Text(characteristic.value)
-                .foregroundColor(.secondary)
+                .font(.callout.monospaced())
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .textSelection(.enabled)
+        } label: {
+            Text(characteristic.name)
         }
     }
 }

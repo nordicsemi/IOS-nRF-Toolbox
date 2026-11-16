@@ -13,24 +13,20 @@ import SwiftUI
 struct NavigationStyledButton: View {
     let title: String
     let systemImage: String
+    var tint: Color = .accentColor
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack {
-                Label {
-                    Text(title)
-                        .foregroundStyle(.primary)
-                } icon: {
-                    Image(systemName: systemImage)
-                        .foregroundColor(.nordicBlue)
-                }
+                TileLabel(title: LocalizedStringKey(title), systemImage: systemImage, tint: tint)
+                    .foregroundStyle(.primary)
 
                 Spacer()
 
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.tertiary)
             }
             .contentShape(Rectangle())
         }

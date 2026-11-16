@@ -44,17 +44,19 @@ struct DeviceScreen: View {
                 case .error(let error):
                     if (error as? ConnectedDevicesViewModel.ConnectionError) != .connectionLost {
                         Section("Error") {
-                            Label(error.localizedDescription, systemImage: "exclamationmark.circle")
+                            Label(error.localizedDescription, systemImage: "exclamationmark.circle.fill")
                                 .foregroundStyle(Color.nordicRed)
                                 .logAppearance("Disconnected error label", log)
                         }
                     }
                     
                     Section {
-                        Button("Reconnect") {
+                        Button {
                             reconnect()
+                        } label: {
+                            Label("Reconnect", systemImage: "arrow.clockwise")
+                                .font(.body.weight(.semibold))
                         }
-                        .foregroundStyle(Color.universalAccentColor)
                         .centered()
                         .accessibilityIdentifier("reconnect_button")
                         .logAppearance("Reconnect button", log)
@@ -70,10 +72,9 @@ struct DeviceScreen: View {
                     .logAppearance("ServiceDiscoveryErrorView", log)
                 
                 Section {
-                    Button("Disconnect") {
+                    Button("Disconnect", role: .destructive) {
                         disconnect()
                     }
-                    .foregroundStyle(Color.red)
                     .centered()
                     .accessibilityIdentifier("disconnect_button")
                     .logAppearance("Disconnect button (discovery failed)", log)
@@ -86,22 +87,22 @@ struct DeviceScreen: View {
                 
                 if let error = deviceViewModel.errors.warning {
                     Section("Warning") {
-                        Text(error.errorDescription ?? "An unknown problem has occurred.")
-                            .foregroundStyle(Color.nordicSun)
+                        Label(error.errorDescription ?? "An unknown problem has occurred.", systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(Color.nordicFall)
                             .logAppearance("Warning", log)
                     }
                 }
                 
                 if let error = deviceViewModel.errors.error {
                     Section("Error") {
-                        Text(error.errorDescription ?? "An unknown error has occurred.")
+                        Label(error.errorDescription ?? "An unknown error has occurred.", systemImage: "xmark.octagon.fill")
                             .foregroundStyle(Color.nordicRed)
                             .logAppearance("Error", log)
                     }
                 }
                 
                 Section("Device Information") {
-                    NavigationStyledButton(title: "Open Inspector", systemImage: "info.circle") {
+                    NavigationStyledButton(title: "Open Inspector", systemImage: "info.circle.fill", tint: .nordicLake) {
                         deviceViewModel.showDeviceSheet = true
                     }
                     .logAppearance("Open Inspector button", log)
@@ -112,9 +113,8 @@ struct DeviceScreen: View {
                         Text("Turn off and on Bluetooth from Settings (not Control Center) to clear the cache.")
                             .foregroundStyle(Color.secondary)
                     } label: {
-                        Label("Can't find your service?", systemImage: "exclamationmark.magnifyingglass")
+                        TileLabel(title: "Can't find your service?", systemImage: "questionmark", tint: .nordicFall)
                     }
-                    .accentColor(.universalAccentColor)
                     .logAppearance("Troubleshooting", log)
                 }
                 
@@ -125,15 +125,14 @@ struct DeviceScreen: View {
                     case .connected where !deviceViewModel.isInitialized:
                         connectionProgress
                     case .connected:
-                        Button("Disconnect") {
+                        Button("Disconnect", role: .destructive) {
                             disconnect()
                         }
-                        .foregroundStyle(Color.red)
                         .centered()
                         .accessibilityIdentifier("disconnect_button")
                         .logAppearance("Disconnect button", log)
                     case .error(let error):
-                        Label(error.localizedDescription, systemImage: "exclamationmark.circle")
+                        Label(error.localizedDescription, systemImage: "exclamationmark.circle.fill")
                             .foregroundStyle(Color.nordicRed)
                             .logAppearance("Connection error label", log)
                     }
@@ -149,7 +148,7 @@ struct DeviceScreen: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(deviceViewModel.device.name ?? "Unnamed")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .task(id: crashLoadTrigger) {
             guard crashLoadTrigger.isConnected else { return }
             if deviceViewModel.supportsSMP {
@@ -175,14 +174,14 @@ struct DeviceScreen: View {
             NavigationStack {
                 CrashDetailScreen(crash: crash)
             }
-            .setupTranslucentBackground()
+            .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $deviceViewModel.showDeviceSheet) {
             NavigationStack {
                 InspectorScreen(deviceViewModel.device)
                     .navigationBarTitleDisplayMode(.inline)
             }
-            .setupTranslucentBackground()
+            .presentationDragIndicator(.visible)
         }
         .onChange(of: connectedDevicesViewModel.connectedDevices) {
             guard connectedDevicesViewModel.connectedDevices.firstIndex(where: \.id, equals: deviceViewModel.device.id) == nil else { return }
@@ -240,7 +239,6 @@ struct DeviceScreen: View {
             ProgressView()
                 .progressViewStyle(.circular)
                 .centered()
-                .tint(.nordicBlue)
                 .id(UUID()) // This fix issue with loader not being displayed when appears for the second time.
                 .logAppearance("Connection progress", log)
         }
@@ -253,7 +251,6 @@ struct DeviceScreen: View {
             ProgressView()
                 .progressViewStyle(.circular)
                 .centered()
-                .tint(.nordicBlue)
                 .id(UUID()) // This fix issue with loader not being displayed when appears for the second time.
                 .logAppearance(name, log)
         }

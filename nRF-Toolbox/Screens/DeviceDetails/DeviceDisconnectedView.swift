@@ -17,18 +17,15 @@ struct DeviceDisconnectedView: View {
     // MARK: view
 
     var body: some View {
-        VStack(spacing: 24) {
-            NoContentView(
-                title: "Device disconnected",
-                systemImage: "antenna.radiowaves.left.and.right.slash",
-                description: "The connection with your device has been lost."
-            )
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 32)
+        NoContentView(
+            title: "Device disconnected",
+            systemImage: "antenna.radiowaves.left.and.right.slash",
+            description: "The connection with your device has been lost."
+        )
+        .padding(.vertical, 24)
         .frame(maxWidth: .infinity)
         .listRowInsets(EdgeInsets())
-        .listRowBackground(Color.secondarySystemBackground)
+        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
 
@@ -41,7 +38,7 @@ struct DeviceDisconnectedView: View {
                 .foregroundStyle(Color.secondary)
         } icon: {
             Image(systemName: systemImage)
-                .foregroundStyle(Color.universalAccentColor)
+                .foregroundStyle(Color.accentColor)
         }
     }
 }

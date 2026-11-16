@@ -18,15 +18,25 @@ struct QuickStartView: View {
     // MARK: view
 
     var body: some View {
-        VStack {
+        VStack(spacing: 12) {
             Image(viewModel.board.imageName)
                 .resizable()
                 .scaledToFit()
-                .padding()
-                .padding(.horizontal, 16)
+                .padding(12)
+                .padding(.horizontal, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color(uiColor: .tertiarySystemFill))
+                )
             
-            Text("Congratulations! You have successfully connected to the Bluetooth Quick Start sample on \(viewModel.board.displayName).")
-                .font(.caption)
+            Label {
+                Text("Congratulations! You have successfully connected to the Bluetooth Quick Start sample on \(viewModel.board.displayName).")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } icon: {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundStyle(Color.nordicPower)
+            }
         }
     }
 }

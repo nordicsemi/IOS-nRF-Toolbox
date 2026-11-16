@@ -1,23 +1,12 @@
-//
-//  CuffPressureView.swift
-//  nRF-Toolbox
-//
-//  Created by Dinesh Harjani on 2/7/25.
-//  Copyright © 2025 Nordic Semiconductor. All rights reserved.
-//
+
 
 import SwiftUI
 import iOS_Common_Libraries
 
-// MARK: - CuffPressureView
 
 struct CuffPressureView: View {
     
-    // MARK: EnvironmentObject
-    
     @Environment(CuffPressureViewModel.self) private var viewModel: CuffPressureViewModel
-    
-    // MARK: view
     
     var body: some View {
         if let currentValue = viewModel.currentValue {
@@ -28,11 +17,8 @@ struct CuffPressureView: View {
     }
 }
 
-// MARK: - CuffPressureGrid
 
 struct CuffPressureGrid: View {
-    
-    // MARK: Static
     
     private static let timestampFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -40,36 +26,27 @@ struct CuffPressureGrid: View {
         return formatter
     }()
     
-    // MARK: Private Properties
-    
     private let measurement: CuffPressureMeasurement
-    
-    // MARK: init
     
     init(_ measurement: CuffPressureMeasurement) {
         self.measurement = measurement
     }
     
-    // MARK: view
-    
     var body: some View {
         NumberedColumnGrid(columns: 2, data: attributes) { item in
-            RunningValuesGridItem(title: item.title, value: item.value, unit: item.unit)
+            StatTile(title: item.title, value: item.value, unit: item.unit,
+                     systemImage: item.title == "Heart Rate" ? "heart.fill" : "gauge.with.dots.needle.67percent",
+                     tint: item.title == "Heart Rate" ? .nordicRed : .accentColor)
         }
         
         if let date = measurement.timestamp {
             LabeledContent {
                 Text(Self.timestampFormatter.string(from: date))
             } label: {
-                Label("Timestamp", systemImage: "stopwatch")
+                TileLabel(title: "Timestamp", systemImage: "stopwatch", tint: .nordicMiddleGrey)
             }
-            .labeledContentStyle(.accentedContent(
-                accentColor: .universalAccentColor, lineLimit: 1
-            ))
         }
     }
-    
-    // MARK: attributes
     
     private var attributes: [RunningAttribute] {
         var items = [RunningAttribute]()

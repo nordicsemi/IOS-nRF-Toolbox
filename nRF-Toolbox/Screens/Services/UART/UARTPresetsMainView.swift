@@ -31,7 +31,6 @@ struct UARTPresetsMainView: View {
             HStack {
                 InlinePicker(title: "", systemImage: "command.square", selectedValue: $bindableVM.selectedPresets,
                              possibleValues: viewModel.presets)
-                .labeledContentStyle(.accentedContent)
                 
                 Button {
                     viewModel.deleteSelectedPresets()
@@ -51,7 +50,6 @@ struct UARTPresetsMainView: View {
                         .frame(size: Constant.ButtonSize)
                 }
                 .buttonStyle(.bordered)
-                .tint(Color.universalAccentColor)
                 
                 Button {
                     showFileImporter = true
@@ -60,21 +58,19 @@ struct UARTPresetsMainView: View {
                         .frame(size: Constant.ButtonSize)
                 }
                 .buttonStyle(.bordered)
-                .tint(Color.universalAccentColor)
             }
             
             UARTPresetControlView(viewModel.selectedPresets)
                 .disabled(viewModel.selectedPresets == .none)
         } label: {
-            Text("Presets")
-                .font(.title2.bold())
+            Label("Presets", systemImage: "square.grid.3x3.fill")
+                .font(.headline)
         }
         .onChange(of: viewModel.selectedPresets) { _, newValue in
             if (newValue != .none) {
                 NordicAnalytics.logEvent(UARTChangeConfigurationEvent())
             }
         }
-        .tint(.universalAccentColor)
         .alert("New Preset", isPresented: $showNewPresetsAlert) {
             TextField("Type Name Here", text: $newPresetsName)
                 .submitLabel(.done)

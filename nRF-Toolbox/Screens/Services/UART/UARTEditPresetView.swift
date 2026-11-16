@@ -70,7 +70,6 @@ struct UARTEditPresetView: View {
             
             Section {
                 InlinePicker(title: "End of Line", systemImage: "arrow.down.to.line.compact", selectedValue: $editEOL)
-                    .labeledContentStyle(.accentedContent)
             }
             
             Section("Associated Symbol") {
@@ -88,7 +87,7 @@ struct UARTEditPresetView: View {
                                         .padding(4)
                                 })
                                 .tint(editSymbol == Self.availableSymbols[row * 5 + col]
-                                      ? Color.nordicBlue : Color.secondary)
+                                      ? Color.accentColor : Color.secondary)
                                 .buttonStyle(.bordered)
                             }
                         }

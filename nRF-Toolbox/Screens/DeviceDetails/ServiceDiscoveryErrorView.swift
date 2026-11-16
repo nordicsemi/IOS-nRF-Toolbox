@@ -11,32 +11,42 @@ import SwiftUI
 struct ServiceDiscoveryErrorView : View {
     
     var body: some View {
-        VStack {
+        VStack(spacing: 20) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 30))
-                .padding(30)
-                .background(Circle().fill(Color.yellow))
-                .padding(30)
-                .padding(.bottom, 16)
+                .font(.system(size: 34, weight: .semibold))
+                .foregroundStyle(Color.nordicSun)
+                .frame(width: 88, height: 88)
+                .background(Circle().fill(Color.nordicSun.opacity(0.18)))
+                .padding(.top, 8)
             
-            Text("Services could not be set up")
-                .font(.title3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 4)
-            Text("Connection to the peripheral was successful, but the app was unable to set up its dedicated services.")
-                .font(.footnote)
-                .padding(.bottom, 32)
-                .lineSpacing(10)
+            VStack(spacing: 8) {
+                Text("Services could not be set up")
+                    .font(.title3.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                
+                Text("Connection to the peripheral was successful, but the app was unable to set up its dedicated services.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
             
-            Text("Possible reasons")
-                .font(.title3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 4)
-            Text("One of the reasons may be an outdated cache. If you installed new firmware on your old peripheral, the old services and characteristics might still be cached on your phone. Try toggling Bluetooth off and on in your phone's settings, then reconnect to the peripheral.")
-                .font(.footnote)
-                .lineSpacing(10)
-                .padding(.bottom, 16)
-        }.padding(.vertical, 16)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Possible reasons")
+                    .font(.subheadline.weight(.semibold))
+                
+                Text("One of the reasons may be an outdated cache. If you installed new firmware on your old peripheral, the old services and characteristics might still be cached on your phone. Try toggling Bluetooth off and on in your phone's settings, then reconnect to the peripheral.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color(uiColor: .tertiarySystemFill))
+            )
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 16)
     }
 }
 

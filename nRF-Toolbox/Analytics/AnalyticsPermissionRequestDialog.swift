@@ -23,7 +23,7 @@ struct AnalyticsPermissionRequestDialog: View {
             VStack(spacing: 28) {
                 AnalyticsHeroHeader(
                     icon: "chart.line.uptrend.xyaxis",
-                    tint: .nordicBlue,
+                    tint: .accentColor,
                     title: AnalyticsString.title.rawValue,
                     subtitle: AnalyticsString.subtitle.rawValue
                 )
@@ -66,7 +66,7 @@ struct AnalyticsPermissionRequestDialog: View {
 
             Text(AnalyticsString.footnote.rawValue)
                 .font(.caption)
-                .foregroundStyle(Color.nordicMiddleGrey)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
     }

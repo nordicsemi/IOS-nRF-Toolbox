@@ -45,7 +45,6 @@ struct nRF_ToolboxApp: App {
                 await cloudViewModel.start()
             }) {
                 RootNavigationView()
-                    .setupTranslucentBackground()
                     .environment(viewModel)
                     .environment(accountViewModel)
                     .environment(cloudViewModel)

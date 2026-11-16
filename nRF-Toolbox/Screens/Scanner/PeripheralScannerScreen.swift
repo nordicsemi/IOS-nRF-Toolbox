@@ -38,7 +38,7 @@ struct PeripheralScannerScreen: View {
             }
         }
         .navigationTitle("Scanner")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .refreshable {
             viewModel.refresh()
             await cloud.refresh()
@@ -49,7 +49,7 @@ struct PeripheralScannerScreen: View {
                     viewModel.refresh()
                     Task { await cloud.refresh() }
                 } label: {
-                    Image(systemName: "arrow.circlepath")
+                    Image(systemName: "arrow.clockwise")
                 }
             }
         }
@@ -62,6 +62,5 @@ struct PeripheralScannerScreen: View {
         .onDisappear {
             viewModel.stopScanning()
         }
-        .setupTranslucentBackground()
     }
 }

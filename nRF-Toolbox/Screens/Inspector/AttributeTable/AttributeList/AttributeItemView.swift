@@ -29,13 +29,14 @@ struct AttributeItemView: View {
         HStack {
             paddingIndicators(attribute.level)
             
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(attribute.name)
-                    .font(.headline)
+                    .font(.body.weight(.medium))
                 
                 Text(attribute.uuidString)
-                    .font(.subheadline)
+                    .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
             }
             .padding(.leading, 4)
         }
@@ -45,9 +46,9 @@ struct AttributeItemView: View {
     private func paddingIndicators(_ count: UInt) -> some View {
         HStack(spacing: 4) {
             ForEach(0..<count, id: \.self) { i in
-                Rectangle()
-                    .fill(.cyan.opacity(0.8 - Double(i) * 0.2))
-                    .frame(width: 6)
+                Capsule()
+                    .fill(Color.accentColor.opacity(0.9 - Double(i) * 0.25))
+                    .frame(width: 4, height: 28)
             }
         }
     }

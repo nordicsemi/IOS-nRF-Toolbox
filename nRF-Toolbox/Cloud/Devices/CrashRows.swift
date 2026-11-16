@@ -45,7 +45,9 @@ struct CrashRow: View {
     
     var body: some View {
         Button(action: action) {
-            HStack {
+            HStack(spacing: 12) {
+                IconTile(systemName: "exclamationmark.octagon.fill", tint: .nordicRed)
+                
                 ReportRow(title: crash.title ?? crash.reason ?? "Crash",
                           date: crash.capturedDate, release: crash.release)
                 

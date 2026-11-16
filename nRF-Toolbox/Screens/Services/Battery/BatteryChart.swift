@@ -1,44 +1,54 @@
-//
-//  BatteryChart.swift
-//  nRF-Toolbox
-//
-//  Created by Nick Kibysh on 31/10/2023.
-//  Copyright © 2023 Nordic Semiconductor. All rights reserved.
-//
+
 
 import SwiftUI
 import Charts
 
-// MARK: - BatteryChart
 
 struct BatteryChart: View {
-    
-    // MARK: Properties
     
     let data: [ChartTimeData<Battery.Level>]
     let currentLevel: UInt?
     
-    // MARK: view
-    
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("Battery Level")
-                .font(.title2.bold())
-            
-            if let currentLevel {
-                Text("Current Value: \(currentLevel)%")
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("N/A")
-                    .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Image(systemName: symbolName)
+                    .font(.title2)
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(currentLevel.map { batteryStyle(level: $0) } ?? Color.secondary)
+                
+                if let currentLevel {
+                    Text("\(currentLevel)")
+                        .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                        .monospacedDigit()
+                    + Text(" %")
+                        .font(.headline)
+                        .foregroundColor(.secondary)
+                } else {
+                    Text("N/A")
+                        .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                
+                Spacer()
             }
             
             chartView
+                .frame(height: 120)
         }
-        .padding(.vertical)
+        .padding(.vertical, 4)
     }
     
-    // MARK: chartView
+    private var symbolName: String {
+        guard let currentLevel else { return "battery.0percent" }
+        switch currentLevel {
+        case 0..<13: return "battery.0percent"
+        case 13..<38: return "battery.25percent"
+        case 38..<63: return "battery.50percent"
+        case 63..<88: return "battery.75percent"
+        default: return "battery.100percent"
+        }
+    }
     
     @ViewBuilder
     var chartView: some View {
@@ -50,25 +60,36 @@ struct BatteryChart: View {
                 height: .automatic,
                 stacking: .standard
             )
-            .foregroundStyle(batteryStyle(level: $0.value.level))
+            .cornerRadius(3)
+            .foregroundStyle(batteryStyle(level: $0.value.level).gradient)
         }
+        .chartYScale(domain: 0...100)
         .chartYAxis {
-            AxisMarks(
-                format: Decimal.FormatStyle.Percent.percent.scale(1),
-                values: [0, 50, 100]
-            )
+            AxisMarks(values: [0, 50, 100]) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
+                    .foregroundStyle(.quaternary)
+                AxisValueLabel {
+                    if let level = value.as(Int.self) {
+                        Text("\(level)%")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
         }
         .chartXAxis {
-            AxisMarks(values: .stride(by: .minute)) 
+            AxisMarks(values: .stride(by: .minute)) { _ in
+                AxisValueLabel(format: .dateTime.hour().minute())
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
-    
-    // MARK: batteryStyle(level:)
     
     private func batteryStyle(level: UInt) -> Color {
         switch level {
         case 0..<10: .red
-        case 10..<20: .yellow
+        case 10..<20: .orange
         default: .green
         }
     }

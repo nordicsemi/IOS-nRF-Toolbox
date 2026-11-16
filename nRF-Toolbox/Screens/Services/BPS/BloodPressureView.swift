@@ -1,23 +1,12 @@
-//
-//  BloodPressureView.swift
-//  nRF-Toolbox
-//
-//  Created by Dinesh Harjani on 3/6/25.
-//  Copyright © 2025 Nordic Semiconductor. All rights reserved.
-//
+
 
 import SwiftUI
 import iOS_Common_Libraries
 
-// MARK: - BPSView
 
 struct BloodPressureView: View {
     
-    // MARK: EnvironmentObject
-    
     @Environment(BloodPressureViewModel.self) private var viewModel: BloodPressureViewModel
-    
-    // MARK: view
     
     var body: some View {
         if let currentValue = viewModel.currentValue {
@@ -30,23 +19,26 @@ struct BloodPressureView: View {
         }
         
         if (!viewModel.features.isEmpty) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Supported features:").padding(.bottom, 4)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Supported features:")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                
                 ForEach(viewModel.features.toArray(), id: \.bitwiseValue) { feature in
                     Label(feature.description, systemImage: "checkmark.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(Color.secondary)
+                        .font(.subheadline)
+                        .symbolRenderingMode(.multicolor)
+                        .foregroundStyle(Color.primary)
                 }
             }
+            .padding(.vertical, 4)
         }
     }
 }
  
-// MARK: - BloodPressureGrid
 
 struct BloodPressureGrid: View {
-    
-    // MARK: Static
     
     private static let timestampFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -54,28 +46,23 @@ struct BloodPressureGrid: View {
         return formatter
     }()
     
-    // MARK: Private Properties
-    
     private let measurement: BloodPressureMeasurement
-    
-    // MARK: init
     
     init(_ measurement: BloodPressureMeasurement) {
         self.measurement = measurement
     }
     
-    // MARK: view
-    
     var body: some View {
         NumberedColumnGrid(columns: 2, data: attributes) { item in
-            RunningValuesGridItem(title: item.title, value: item.value, unit: item.unit)
+            StatTile(title: item.title, value: item.value, unit: item.unit,
+                     systemImage: icon(for: item.title), tint: tint(for: item.title))
         }
         
         if measurement.status?.isEmpty == false {
             ForEach(measurement.status?.bitsetMembers() ?? [], id: \.bitwiseValue) { feature in
                 Label(feature.description, systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(Color.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.nordicFall)
             }
         }
         
@@ -83,17 +70,29 @@ struct BloodPressureGrid: View {
             LabeledContent {
                 Text(Self.timestampFormatter.string(from: date))
             } label: {
-                Label("Timestamp", systemImage: "stopwatch")
+                TileLabel(title: "Timestamp", systemImage: "stopwatch", tint: .nordicMiddleGrey)
             }
-            .labeledContentStyle(.accentedContent(
-                accentColor: .universalAccentColor, lineLimit: 1
-            )).alignmentGuide(.listRowSeparatorLeading) { d in
+            .alignmentGuide(.listRowSeparatorLeading) { d in
                 d[.leading]
             }
         }
     }
     
-    // MARK: attributes
+    private func icon(for title: String) -> String {
+        switch title {
+        case "Heart Rate": "heart.fill"
+        case "Mean Arterial Pressure": "waveform.path.ecg"
+        default: "drop.fill"
+        }
+    }
+    
+    private func tint(for title: String) -> Color {
+        switch title {
+        case "Heart Rate": .nordicRed
+        case "Mean Arterial Pressure": .nordicLake
+        default: .accentColor
+        }
+    }
     
     private var attributes: [RunningAttribute] {
         var items = [RunningAttribute]()

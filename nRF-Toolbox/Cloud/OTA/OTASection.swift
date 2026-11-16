@@ -71,7 +71,7 @@ struct OTASection: View {
             } label: {
                 Label("Install \(release.version)", systemImage: "arrow.down.circle")
             }
-            .foregroundStyle(Color.universalAccentColor)
+            .foregroundStyle(Color.accentColor)
         case .downloading(let release):
             releaseRows(release)
 
@@ -105,7 +105,7 @@ struct OTASection: View {
         } label: {
             Label(title, systemImage: "arrow.clockwise")
         }
-        .foregroundStyle(Color.universalAccentColor)
+        .foregroundStyle(Color.accentColor)
         .disabled(!isConnected)
     }
 
@@ -138,7 +138,7 @@ struct OTASection: View {
                 ? "Updated from \(viewModel.updatedFromVersion ?? "previous version") to \(to)"
                 : "Update to \(to) was sent, but the device reports \(viewModel.installedVersion ?? "an unknown version")"
             Label(text, systemImage: matches ? "checkmark.seal" : "questionmark.circle")
-                .foregroundStyle(matches ? Color.universalAccentColor : Color.nordicSun)
+                .foregroundStyle(matches ? Color.accentColor : Color.nordicSun)
         }
     }
 

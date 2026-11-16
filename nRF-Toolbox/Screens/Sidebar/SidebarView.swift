@@ -33,46 +33,35 @@ struct SidebarView: View {
             Section("Connected") {
                 if viewModel.connectedDevices.isEmpty {
                     NoContentView(title: "No Connected Devices", systemImage: "cable.connector.slash", description: "Open the Scanner from below to connect to one or multiple Devices.")
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 220)
+                        .listRowBackground(Color.clear)
                 } else {
                     ForEach(Array(viewModel.connectedDevices.enumerated()), id: \.element.id) { index, device in
-                        let isSelected = rootViewModel.selectedCategory == .device(device)
-                        Button(action: {
-                            rootViewModel.selectedCategory = RootNavigationView.MenuCategory.device(device)
-                        }, label: {
-                            SidebarDeviceView(device)
-                                .setAccent(isSelected ? Color.white : .nordicBlue)
-                                .tint(isSelected ? Color.white : .primarylabel)
-                        })
-                        .listRowBackground(isSelected ? Color.universalAccentColor : nil)
-                        .accessibilityIdentifier("device_item_\(index)")
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            if case .error = device.status {
-                                Button(role: .destructive) {
-                                    if isSelected {
-                                        rootViewModel.selectedCategory = nil
+                        SidebarDeviceView(device)
+                            .tag(RootNavigationView.MenuCategory.device(device))
+                            .accessibilityIdentifier("device_item_\(index)")
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                if case .error = device.status {
+                                    Button(role: .destructive) {
+                                        if rootViewModel.selectedCategory == .device(device) {
+                                            rootViewModel.selectedCategory = nil
+                                        }
+                                        viewModel.clearViewModel(device)
+                                    } label: {
+                                        Label("Remove", systemImage: "trash")
                                     }
-                                    viewModel.clearViewModel(device)
-                                } label: {
-                                    Label("Remove", systemImage: "trash")
+                                    .accessibilityIdentifier("remove_device_\(index)")
                                 }
-                                .accessibilityIdentifier("remove_device_\(index)")
                             }
-                        }
                     }
                 }
             }
             
             Section("Scanner") {
-                let isSelected = rootViewModel.selectedCategory == .scanner
-                Button(action: {
-                    rootViewModel.selectedCategory = RootNavigationView.MenuCategory.scanner
-                }, label: {
-                    Label("Connect to Device", systemImage: "dot.radiowaves.right")
-                        .setAccent(isSelected ? Color.white : .nordicBlue)
-                        .tint(isSelected ? Color.white : .primarylabel)
-                })
-                .listRowBackground(isSelected ? Color.universalAccentColor : nil)
-                .accessibilityIdentifier("scannerButton")
+                TileLabel(title: "Connect to Device", systemImage: "dot.radiowaves.right")
+                    .tag(RootNavigationView.MenuCategory.scanner)
+                    .accessibilityIdentifier("scannerButton")
             }
             
             NRFCloudSection(showProjectSheet: $showCloudProjectSheet)
@@ -81,49 +70,43 @@ struct SidebarView: View {
                 Button {
                     rootViewModel.showAboutView = true
                 } label: {
-                    Label("About nRF Toolbox", systemImage: "app.gift")
+                    TileLabel(title: "About nRF Toolbox", systemImage: "app.gift.fill", tint: .nordicLake)
+                        .foregroundStyle(.primary)
                 }
+                .buttonStyle(.plain)
                 
                 LinkView(
                     link: .github,
                     title: "Source Code (GitHub)",
-                    systemImage: "keyboard",
+                    systemImage: "chevron.left.forwardslash.chevron.right",
+                    tint: .nordicDarkGrey,
                     url: "https://github.com/NordicSemiconductor/IOS-nRF-Toolbox"
                 )
                 
                 LinkView(
                     link: .devZone,
                     title: "Help (Nordic DevZone)",
-                    systemImage: "lifepreserver",
+                    systemImage: "lifepreserver.fill",
+                    tint: .nordicFall,
                     url: "https://devzone.nordicsemi.com/"
                 )
                 
-                let isSelected = if case .logs = rootViewModel.selectedCategory {
-                    true
-                } else {
-                    false
-                }
-                
-                Button {
-                    NordicAnalytics.logEvent(LinkOpenEvent(link: .logger))
-                    rootViewModel.selectedCategory = RootNavigationView.MenuCategory.logs(LogsTab.settings)
-                } label: {
-                    Label("Logs settings", systemImage: "gearshape")
-                }
-                .listRowBackground(isSelected ? Color.universalAccentColor : nil)
-                .setAccent(isSelected ? Color.white : .nordicBlue)
-                .tint(isSelected ? Color.white : .primarylabel)
+                TileLabel(title: "Logs settings", systemImage: "gearshape.fill", tint: .nordicMiddleGrey)
+                    .tag(RootNavigationView.MenuCategory.logs(LogsTab.settings))
             } header: {
                 Text("More")
             } footer: {
                 Text(Constant.copyright)
-                    .foregroundStyle(Color.nordicMiddleGrey)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, 12)
             }
-            .setAccent(.universalAccentColor)
-            .tint(.primarylabel)
         }
-        .tint(Color.universalAccentColor)
         .listStyle(.insetGrouped)
+        .onChange(of: rootViewModel.selectedCategory) { oldValue, newValue in
+            if case .logs(.settings) = newValue, oldValue != newValue {
+                NordicAnalytics.logEvent(LinkOpenEvent(link: .logger))
+            }
+        }
         .alert("Sign in failed", isPresented: Binding(
             get: { account.errorMessage != nil },
             set: { if !$0 { account.errorMessage = nil } }
@@ -141,29 +124,28 @@ struct SidebarView: View {
             NavigationStack {
                 NRFCloudProjectSheet()
             }
-            .setupTranslucentBackground()
+            .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showFirebasePermissionDialog) {
             NavigationStack {
                 AnalyticsPermissionRequestDialog()
             }
-            .setupTranslucentBackground()
+            .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showFirebaseSettingsDialog) {
             NavigationStack {
                 AnalyticsPermissionSwitchDialog()
             }
-            .setupTranslucentBackground()
+            .presentationDragIndicator(.visible)
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showFirebaseSettingsDialog = true
                 } label: {
-                    Image("firebaseIcon")
-                        .renderingMode(.template)
-                        .foregroundStyle(.primary)
+                    Image(systemName: "chart.bar.xaxis")
                 }
+                .accessibilityLabel("Analytics")
             }
         }
     }

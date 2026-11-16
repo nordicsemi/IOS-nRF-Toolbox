@@ -21,23 +21,27 @@ struct AboutView: View {
     
     var body: some View {
         List {
-            Section("") {
-                AppIconView()
-                    .frame(width: 100, height: 100)
-                    .cornerRadius(8.0)
-                    .centered()
-                    .padding(.top)
-                    .iridescence()
-                
-                Text("nRF Toolbox")
-                    .font(.title)
-                    .centered()
-                
-                Text("Version \(Constant.appVersion(forBundleWithClass: DeviceDetailsViewModel.self))")
-                    .foregroundStyle(.secondary)
-                    .centered()
+            Section {
+                VStack(spacing: 12) {
+                    AppIconView()
+                        .frame(width: 96, height: 96)
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+                        .iridescence()
+                    
+                    VStack(spacing: 2) {
+                        Text("nRF Toolbox")
+                            .font(.title.weight(.bold))
+                        
+                        Text("Version \(Constant.appVersion(forBundleWithClass: DeviceDetailsViewModel.self))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .listRowBackground(Color.clear)
             }
-            .listRowSeparator(.hidden)
             
             Section("Description") {
                 Text("""
@@ -56,30 +60,29 @@ struct AboutView: View {
                 • Battery Level
                 • Throughput
                 """)
+                .font(.callout)
+                .padding(.vertical, 4)
             }
-            .listRowSeparator(.hidden)
              
             Section("Requirements") {
-                Label("Supported firmware flashed on device", systemImage: "cpu")
+                TileLabel(title: "Supported firmware flashed on device", systemImage: "cpu", tint: .nordicLake)
                 
-                Label("Device powered ON", systemImage: "bolt.fill")
+                TileLabel(title: "Device powered ON", systemImage: "bolt.fill", tint: .nordicSun)
                 
-                Label("Device in advertising range", systemImage: "wave.3.up")
+                TileLabel(title: "Device in advertising range", systemImage: "wave.3.up", tint: .nordicPower)
             }
-            .setAccent(.universalAccentColor)
-            .tint(.primarylabel)
-            .listRowSeparator(.hidden)
         }
         .listStyle(.insetGrouped)
         .navigationTitle("About App")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarRole(.navigationStack)
+        .presentationDragIndicator(.visible)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button {
                     presentationMode.wrappedValue.dismiss()
                 } label: {
-                    Image(systemName: "chevron.down")
+                    Label("Close", systemImage: "xmark")
+                        .labelStyle(.iconOnly)
                 }
             }
         }

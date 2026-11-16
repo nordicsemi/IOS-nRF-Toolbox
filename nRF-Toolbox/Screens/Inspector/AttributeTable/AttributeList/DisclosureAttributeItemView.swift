@@ -34,7 +34,6 @@ struct DisclosureAttributeItemView: View {
             } label: {
                 AttributeItemView(attribute)
             }
-            .accentColor(.nordicMiddleGrey)
         } else {
             AttributeItemView(attribute)
         }

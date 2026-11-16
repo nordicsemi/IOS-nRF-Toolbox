@@ -52,7 +52,7 @@ struct AnalyticsInfoCards: View {
         VStack(spacing: 12) {
             AnalyticsInfoCard(
                 icon: "hand.tap.fill",
-                tint: .nordicBlue,
+                tint: .accentColor,
                 title: AnalyticsString.collectTitle.rawValue,
                 message: AnalyticsString.collectBody.rawValue
             )
@@ -91,7 +91,7 @@ struct AnalyticsInfoCard: View {
                 .frame(width: 36, height: 36)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(tint.opacity(0.14))
+                        .fill(tint.opacity(0.16))
                 )
 
             VStack(alignment: .leading, spacing: 4) {
@@ -118,7 +118,7 @@ extension View {
     func analyticsCardBackground() -> some View {
         background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(uiColor: .secondarySystemBackground))
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
         )
     }
 }
@@ -127,7 +127,7 @@ extension View {
 
 struct AnalyticsFilledButtonStyle: ButtonStyle {
 
-    var background: Color = .universalAccentColor
+    var background: Color = .accentColor
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -137,7 +137,7 @@ struct AnalyticsFilledButtonStyle: ButtonStyle {
             .padding(.vertical, 16)
             .background(
                 Capsule(style: .continuous)
-                    .fill(background)
+                    .fill(background.gradient)
             )
             .opacity(configuration.isPressed ? 0.7 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
@@ -147,7 +147,7 @@ struct AnalyticsFilledButtonStyle: ButtonStyle {
 
 struct AnalyticsPlainButtonStyle: ButtonStyle {
 
-    var foreground: Color = .nordicMiddleGrey
+    var foreground: Color = .secondary
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -175,8 +175,5 @@ struct AnalyticsActionBar<Content: View>: View {
         .padding(.top, 16)
         .padding(.bottom, 8)
         .background(.bar)
-        .overlay(alignment: .top) {
-            Divider()
-        }
     }
 }

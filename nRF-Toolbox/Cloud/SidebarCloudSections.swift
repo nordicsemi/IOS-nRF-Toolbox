@@ -39,8 +39,7 @@ struct NRFCloudSection: View {
                         .foregroundStyle(.secondary)
                 }
             } icon: {
-                Image(systemName: "person.crop.circle")
-                    .setAccent(Color.universalAccentColor)
+                IconTile(systemName: "person.crop.circle.fill")
             }
             
             Spacer()
@@ -52,7 +51,8 @@ struct NRFCloudSection: View {
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
-                    .foregroundStyle(Color.universalAccentColor)
+                    .font(.title3)
+                    .foregroundStyle(Color.accentColor)
             }
         }
     }
@@ -74,8 +74,7 @@ struct NRFCloudSection: View {
                             .foregroundStyle(.secondary)
                     }
                 } icon: {
-                    Image(systemName: "person.crop.circle")
-                        .setAccent(Color.universalAccentColor)
+                    IconTile(systemName: "person.crop.circle.fill")
                 }
                 
                 if account.isSigningIn {
@@ -90,7 +89,7 @@ struct NRFCloudSection: View {
     }
     
     private var projectRow: some View {
-        NavigationStyledButton(title: title, systemImage: "cloud") {
+        NavigationStyledButton(title: title, systemImage: "cloud.fill") {
             showProjectSheet = true
         }
         .overlay(alignment: .trailing) {

@@ -23,18 +23,18 @@ struct ServiceDiscoveryProgressView: View {
         VStack(spacing: 20) {
             ZStack {
                 Circle()
-                    .fill(Color.nordicBlue.opacity(0.15))
+                    .fill(Color.accentColor.opacity(0.15))
                     .frame(width: 120, height: 120)
                     .scaleEffect(isPulsing ? 1.15 : 0.85)
                     .opacity(isPulsing ? 0.4 : 1)
 
                 Circle()
-                    .fill(Color.nordicBlue.opacity(0.25))
+                    .fill(Color.accentColor.opacity(0.25))
                     .frame(width: 88, height: 88)
 
                 Image(systemName: "antenna.radiowaves.left.and.right")
                     .font(.system(size: 34))
-                    .foregroundStyle(Color.nordicBlue)
+                    .foregroundStyle(Color.accentColor)
                     .symbolEffect(.variableColor.iterative, options: .repeating)
             }
             .padding(.top, 8)
@@ -52,13 +52,12 @@ struct ServiceDiscoveryProgressView: View {
 
             ProgressView()
                 .progressViewStyle(.circular)
-                .tint(.nordicBlue)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 32)
         .frame(maxWidth: .infinity)
         .listRowInsets(EdgeInsets())
-        .listRowBackground(Color.secondarySystemBackground)
+        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         .onAppear {
             withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {

@@ -15,6 +15,7 @@ public struct LinkView: View {
     let link: Link
     let title: String
     let systemImage: String
+    var tint: Color = .accentColor
     let url: String
     
     public var body: some View {
@@ -24,7 +25,17 @@ public struct LinkView: View {
             guard let url = URL(string: url) else { return }
             openURL(url)
         } label: {
-            Label(title, systemImage: systemImage)
+            HStack {
+                TileLabel(title: LocalizedStringKey(title), systemImage: systemImage, tint: tint)
+                    .foregroundStyle(.primary)
+
+                Spacer()
+
+                Image(systemName: "arrow.up.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
         }
+        .buttonStyle(.plain)
     }
 }

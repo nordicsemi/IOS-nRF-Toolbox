@@ -51,16 +51,11 @@ struct ThroughputView: View {
             LabeledContent(viewModel.isTimeLimited ? "Time Limit (seconds)" : "Test Size (in kB)") {
                 TextField(viewModel.isTimeLimited ? "Time Limit here" : "Test Size here", value: viewModel.isTimeLimited ? $bindableVm.testTimeLimit.value : $bindableVm.testSize.value, formatter: Self.formatter)
                     .multilineTextAlignment(.trailing)
-                    .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 125)
                     .focused($focusedField, equals: .numberInput)
                     .keyboardType(viewModel.isTimeLimited ? .numberPad : .decimalPad)
             }
         }
-        .labeledContentStyle(.accentedContent(
-            accentColor: viewModel.inProgress ? .nordicMiddleGrey: .universalAccentColor,
-            lineLimit: 1
-        ))
         .disabled(viewModel.inProgress)
         
         Button {
@@ -69,7 +64,10 @@ struct ThroughputView: View {
             Label(viewModel.inProgress ? "Stop" : "Run",
                   systemImage: viewModel.inProgress ? "stop.fill" : "play.fill")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .tint(viewModel.inProgress ? .nordicRed : .accentColor)
         .centered()
         
         if viewModel.inProgress {
@@ -82,8 +80,7 @@ struct ThroughputView: View {
             .centered()
             .listRowSeparator(.hidden)
             
-            ProgressView(value: viewModel.testProgress, total: 100.0) // Progress Bar.
-                .accentColor(.universalAccentColor)
+            ProgressView(value: viewModel.testProgress, total: 100.0)
         }
     }
     

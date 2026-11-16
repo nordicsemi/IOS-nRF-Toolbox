@@ -30,12 +30,12 @@ struct ScanResultList: View {
         List {
             if cloud.isConfigured {
                 Section {
-                    Label("\(groups.inRangeCloudCount) of \(cloud.devices.count) nRF Cloud devices in range",
-                          systemImage: "cloud")
+                    TileLabel(title: "\(groups.inRangeCloudCount) of \(cloud.devices.count) nRF Cloud devices in range",
+                              systemImage: "cloud.fill", tint: .nordicLake)
                     
                     if let errorMessage = cloud.errorMessage {
-                        Label(errorMessage, systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.red)
+                        Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(Color.nordicRed)
                     }
                 }
             }
@@ -53,43 +53,43 @@ struct ScanResultList: View {
                     deviceRow(device, index: ordered.firstIndex(where: { $0.id == device.id }) ?? 0)
                 }
                 
-                VStack {
-                    HStack {
-                        ProgressView()
-                            .progressViewStyle(.circular)
-                        
-                        Text("Scanning...")
-                            .padding(.horizontal)
-                    }
-                    .padding(.top, 12)
+                HStack(spacing: 10) {
+                    ProgressView()
                     
-                    IndeterminateProgressView()
-                        .accentColor(.universalAccentColor)
+                    Text("Scanning...")
+                        .foregroundStyle(.secondary)
                 }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .listRowBackground(Color.clear)
             } header: {
                 if cloud.isConfigured {
                     Text("Other Devices")
                 }
             } footer: {
                 Label("Tap a device to connect", systemImage: "hand.tap.fill")
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, 4)
             }
             
             if !groups.offline.isEmpty {
                 Section("nRF Cloud - offline devices") {
                     ForEach(groups.offline) { device in
-                        Label {
-                            VStack(alignment: .leading) {
+                        HStack(spacing: 12) {
+                            IconTile(systemName: "cloud.slash.fill", tint: .nordicMiddleGrey, size: 36)
+                            
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text(device.displayName)
                                 
                                 if device.displayName != device.id {
                                     Text(device.id)
                                         .font(.caption)
+                                        .foregroundStyle(.tertiary)
                                 }
                             }
-                        } icon: {
-                            Image(systemName: "cloud")
                         }
                         .foregroundStyle(.secondary)
+                        .padding(.vertical, 4)
                     }
                 }
             }
@@ -116,7 +116,9 @@ struct ScanResultList: View {
         } label: {
             ScanResultItem(name: device.name, services: device.services,
                            showProgress: viewModel.connectingDevice == device)
-        }.accessibilityIdentifier("scanner_item_\(index)")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("scanner_item_\(index)")
     }
 
     private func navigateToConnectedDevice(id: UUID) async {

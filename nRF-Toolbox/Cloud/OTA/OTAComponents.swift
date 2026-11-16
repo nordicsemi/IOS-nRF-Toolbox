@@ -45,10 +45,9 @@ struct UpdateProgress: View {
 
             if let progress {
                 ProgressView(value: progress)
-                    .tint(Color.universalAccentColor)
+                    .tint(Color.accentColor)
             } else {
                 IndeterminateProgressView()
-                    .accentColor(.universalAccentColor)
             }
         }
         .animation(.smooth, value: progress)

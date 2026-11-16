@@ -48,12 +48,9 @@ struct GlucoseListView: View {
                 } else if measurements.isEmpty {
                     NoContentView(title: "No Records", systemImage: "drop.fill", description: "No Glucose Data has been received yet.")
                 }
-            } header: {
-                Text("")
             } footer: {
                 Text("\(measurements.count) Records")
-                    .foregroundStyle(Color.nordicMiddleGrey)
-                    .font(.caption)
+                    .font(.footnote)
             }
         }
         .navigationTitle("Glucose Records")

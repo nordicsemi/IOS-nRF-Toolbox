@@ -56,7 +56,7 @@ enum OTAPhase: Hashable {
         switch self {
         case .failed: Color.nordicRed
         case .idle: .secondary
-        default: Color.universalAccentColor
+        default: Color.accentColor
         }
     }
 

@@ -29,7 +29,6 @@ struct CrashesSection: View {
                 Section {
                     if viewModel.isLoading {
                         IndeterminateProgressView()
-                            .accentColor(.universalAccentColor)
                     }
                     
                     crashes
@@ -60,7 +59,7 @@ struct CrashesSection: View {
             case .loaded(let items) where items.isEmpty:
                 HStack {
                     Label("No crashes reported", systemImage: "checkmark.circle")
-                        .setAccent(Color.universalAccentColor)
+                        .foregroundStyle(Color.accentColor)
                     
                     Spacer()
                     
@@ -69,7 +68,7 @@ struct CrashesSection: View {
             case .loaded(let items):
                 HStack {
                     Label("\(items.count) crash\(items.count == 1 ? "" : "es") reported", systemImage: "exclamationmark.octagon")
-                        .setAccent(Color.universalAccentColor)
+                        .foregroundStyle(Color.accentColor)
                     
                     Spacer()
                     
@@ -86,7 +85,7 @@ struct CrashesSection: View {
                     Button("See more") {
                         viewModel.showsAllCrashes = true
                     }
-                    .foregroundStyle(Color.universalAccentColor)
+                    .foregroundStyle(Color.accentColor)
                 }
             }
         } else {
@@ -107,10 +106,10 @@ struct CrashesSection: View {
                 }
             case .loaded(let items) where items.isEmpty:
                 Label("No reboots reported", systemImage: "checkmark.circle")
-                    .setAccent(Color.universalAccentColor)
+                    .foregroundStyle(Color.accentColor)
             case .loaded(let items):
                 Label("\(items.count) reboot\(items.count == 1 ? "" : "s") reported", systemImage: "arrow.clockwise")
-                    .setAccent(Color.universalAccentColor)
+                    .foregroundStyle(Color.accentColor)
                 
                 ForEach(items.prefix(Self.displayLimit)) { reboot in
                     ReportRow(title: reboot.reasonName, date: reboot.time, release: reboot.release)
@@ -159,7 +158,7 @@ struct CrashesSection: View {
                         }
                     }
                 }
-                .foregroundStyle(Color.universalAccentColor)
+                .foregroundStyle(Color.accentColor)
                 .disabled(viewModel.isAddingDevice)
             }
             
@@ -189,6 +188,6 @@ struct CrashesSection: View {
         Button("Retry") {
             Task { await retry() }
         }
-        .foregroundStyle(Color.universalAccentColor)
+        .foregroundStyle(Color.accentColor)
     }
 }

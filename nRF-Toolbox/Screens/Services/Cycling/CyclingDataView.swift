@@ -31,9 +31,9 @@ struct CyclingDataView: View {
             RunningValuesGridItem(title: item.title, value: item.value, unit: item.unit)
         }
         
-        Text("Wheel Size")
-            .font(.title3)
-            .bold()
+        Label("Wheel Size", systemImage: "circle.dashed")
+            .font(.headline)
+            .listRowSeparator(.hidden)
         
         Slider(value: $viewModel.wheelSizeInches, in: Self.minWheelSize.value...Self.maxWheelSize.value,
                step: 1) {
@@ -44,7 +44,6 @@ struct CyclingDataView: View {
             Text(Self.maxWheelSize, format: .measurement(width: .abbreviated, usage: .asProvided))
         }
         .listRowSeparator(.hidden)
-        .accentColor(.nordicBlue)
     }
     
     // MARK: attributes

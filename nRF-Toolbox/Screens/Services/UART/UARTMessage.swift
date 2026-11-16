@@ -42,9 +42,9 @@ struct UARTMessage: Equatable {
     private var associatedColor: Color {
         switch source {
         case .user:
-            return .nordicBlue
+            return .accentColor
         case .other:
-            return .green
+            return Color(uiColor: .secondarySystemFill)
         }
     }
 }
@@ -55,10 +55,12 @@ extension UARTMessage: View {
     
     var body: some View {
         Text(text)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(associatedColor.opacity(0.75),
-                        in: RoundedRectangle(cornerRadius: 18.0, style: .continuous))
+            .foregroundStyle(source == .user ? Color.white : Color.primary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(associatedColor,
+                        in: RoundedRectangle(cornerRadius: 20.0, style: .continuous))
+            .textSelection(.enabled)
     }
 }
 

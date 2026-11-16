@@ -32,6 +32,7 @@ struct NRFCloudProjectSheet: View {
         .sensoryFeedback(.selection, trigger: project)
         .navigationTitle("nRF Cloud")
         .navigationBarTitleDisplayMode(.inline)
+        .presentationDragIndicator(.visible)
         .task {
             organization = cloud.selection?.organization ?? ""
             project = cloud.selection?.project ?? ""
@@ -61,14 +62,12 @@ struct NRFCloudProjectSheet: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }
-                    .foregroundStyle(Color.universalAccentColor)
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
                     cloud.selectProject(organization: organization, project: project)
                     dismiss()
                 }
-                .foregroundStyle(Color.universalAccentColor)
                 .disabled(organization.isEmpty || project.isEmpty)
             }
         }
@@ -97,7 +96,7 @@ struct NRFCloudProjectSheet: View {
                             .foregroundStyle(organizationName == nil ? .secondary : .primary)
                     } icon: {
                         Image(systemName: "building.2")
-                            .setAccent(Color.universalAccentColor)
+                            .foregroundStyle(Color.accentColor)
                     }
                     
                     Spacer()
@@ -140,7 +139,7 @@ struct NRFCloudProjectSheet: View {
                 Button("Try Again") {
                     Task { await cloud.loadOrganizations() }
                 }
-                .foregroundStyle(Color.universalAccentColor)
+                .foregroundStyle(Color.accentColor)
             }
         }
     }
@@ -161,7 +160,7 @@ struct NRFCloudProjectSheet: View {
                     }
                 } icon: {
                     Image(systemName: "folder")
-                        .setAccent(Color.universalAccentColor)
+                        .foregroundStyle(Color.accentColor)
                 }
                 
                 Spacer()
@@ -169,7 +168,7 @@ struct NRFCloudProjectSheet: View {
                 if isSelected {
                     Image(systemName: "checkmark")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.universalAccentColor)
+                        .foregroundStyle(Color.accentColor)
                 }
             }
             .contentShape(Rectangle())

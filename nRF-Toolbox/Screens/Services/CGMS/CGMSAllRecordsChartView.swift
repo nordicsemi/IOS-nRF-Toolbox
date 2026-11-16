@@ -1,77 +1,88 @@
-//
-//  CGMSAllRecordsChartView.swift
-//  nRF-Toolbox
-//
-//  Created by Dinesh Harjani on 25/6/25.
-//  Copyright © 2025 Nordic Semiconductor. All rights reserved.
-//
+
 
 import SwiftUI
 import Charts
 import iOS_Common_Libraries
 
-// MARK: - CGMSAllRecordsChartView
 
 struct CGMSAllRecordsChartView: View {
     
-    // MARK: EnvironmentObject
-    
     @Environment(CGMSViewModel.self) private var viewModel: CGMSViewModel
     
-    // MARK: view
-    
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 4) {
             Text("\(viewModel.records.count) Records")
-                .font(.title2.bold())
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.secondary)
             
-            HStack {
-                DotView(.nordicRed)
-                
-                Text("Current Value: \(viewModel.records.last?.measurement.formatted(.measurement(width: .abbreviated, usage: .asProvided)) ?? "N/A")")
-                    .foregroundStyle(.secondary)
-            }
+            Text(viewModel.records.last?.measurement.formatted(.measurement(width: .abbreviated, usage: .asProvided)) ?? "N/A")
+                .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                .monospacedDigit()
+            
+            Text("Current Value")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             
             @Bindable var bindableVM = viewModel
             Chart {
                 ForEach(viewModel.records, id: \.timeOffset) { value in
+                    AreaMark(
+                        x: .value("Sequence Number", value.timeOffset),
+                        y: .value("Glucose Measurement", value.measurement.value)
+                    )
+                    .foregroundStyle(LinearGradient(colors: [Color.nordicRed.opacity(0.3), Color.nordicRed.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                    
                     LineMark(
                         x: .value("Sequence Number", value.timeOffset),
                         y: .value("Glucose Measurement", value.measurement.value)
                     )
                     .foregroundStyle(Color.nordicRed)
+                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                     
                     PointMark(
-                         x: .value("Sequence Number", value.timeOffset),
-                         y: .value("Glucose Measurement", value.measurement.value)
-                    ).foregroundStyle(Color.nordicRed)
+                        x: .value("Sequence Number", value.timeOffset),
+                        y: .value("Glucose Measurement", value.measurement.value)
+                    )
+                    .symbolSize(24)
+                    .foregroundStyle(Color.nordicRed)
                 }
                 .interpolationMethod(.catmullRom)
             }
+            .frame(height: 180)
             .chartYScale(domain: [viewModel.minY, viewModel.maxY],
                          range: .plotDimension(padding: 8))
             .chartYAxis {
                 AxisMarks { value in
-                    AxisGridLine()
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
+                        .foregroundStyle(.quaternary)
                     
                     if let value = value.as(Double.self) {
                         AxisValueLabel {
                             Text("\(String(format: "%.1f", value))")
+                                .font(.caption2)
                         }
                     }
+                }
+            }
+            .chartXAxis {
+                AxisMarks { _ in
+                    AxisValueLabel()
+                        .font(.caption2)
                 }
             }
             .chartScrollableAxes(.horizontal)
             .chartXScale(domain: [0, max(20, Double(viewModel.records.count+5))])
             .chartXVisibleDomain(length: 10)
             .chartScrollPosition(x: $bindableVM.scrollPosition)
+            .padding(.top, 8)
         }
         .padding(.vertical, 4)
         
-        NavigationLink("View All Records") {
+        NavigationLink {
             CGMSRecordList()
                 .environment(viewModel)
+        } label: {
+            TileLabel(title: "View All Records", systemImage: "list.bullet", tint: .nordicRed)
         }
-        .foregroundStyle(Color.universalAccentColor)
     }
 }

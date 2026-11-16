@@ -13,7 +13,7 @@ struct BorederedButtonStyle: ButtonStyle {
         configuration.label
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .background(RoundedRectangle(cornerRadius: 36)
+            .background(Capsule(style: .continuous)
                 .fill(Color(uiColor: .secondarySystemBackground))
             )
             .foregroundStyle(.primary)

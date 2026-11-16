@@ -1,26 +1,13 @@
-//
-//  ObservabilityView.swift
-//  nRF-Toolbox
-//
-//  Copyright © 2026 Nordic Semiconductor. All rights reserved.
-//
-
 import SwiftUI
 
-// MARK: - ObservabilityView
 
 struct ObservabilityView: View {
 
-    // MARK: Environment
-
     @Environment(ObservabilityViewModel.self) private var viewModel: ObservabilityViewModel
-
-    // MARK: view
 
     var body: some View {
         HStack(spacing: 8) {
-            Label("Status", systemImage: viewModel.status.systemImage)
-                .setAccent(Color.universalAccentColor)
+            TileLabel(title: "Status", systemImage: viewModel.status.systemImage)
                 .lineLimit(1)
                 .layoutPriority(1)
 
@@ -33,16 +20,16 @@ struct ObservabilityView: View {
 
         LabeledContent {
             Text(viewModel.chunksInfo.pendingBytesString())
+                .monospacedDigit()
         } label: {
-            Label("Pending", systemImage: "clock.arrow.circlepath")
-                .setAccent(Color.universalAccentColor)
+            TileLabel(title: "Pending", systemImage: "clock.arrow.circlepath", tint: .nordicSun)
         }
 
         LabeledContent {
             Text(viewModel.chunksInfo.uploadedBytesString())
+                .monospacedDigit()
         } label: {
-            Label("Uploaded", systemImage: "checkmark.icloud")
-                .setAccent(Color.universalAccentColor)
+            TileLabel(title: "Uploaded", systemImage: "checkmark.icloud", tint: .nordicPower)
         }
     }
 }

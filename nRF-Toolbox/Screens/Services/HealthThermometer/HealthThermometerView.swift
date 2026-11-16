@@ -1,22 +1,11 @@
-//
-//  HealthThermometerView.swift
-//  nRF-Toolbox
-//
-//  Created by Dinesh Harjani on 12/12/24.
-//  Copyright © 2024 Nordic Semiconductor. All rights reserved.
-//
+
 
 import SwiftUI
 
-// MARK: - HealthThermometerView
 
 struct HealthThermometerView: View {
     
-    // MARK: Environment
-    
     @Environment(HealthThermometerViewModel.self) private var viewModel: HealthThermometerViewModel
-    
-    // MARK: Constants
     
     static let measurementFormatter = MeasurementFormatter()
     
@@ -27,29 +16,35 @@ struct HealthThermometerView: View {
         return dateFormatter
     }()
     
-    // MARK: view
-    
     var body: some View {
-        LabeledContent {
+        VStack(spacing: 4) {
+            Image(systemName: "thermometer.variable")
+                .font(.title)
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(Color.nordicFall)
+            
             if let temperature = viewModel.measurement?.temperature {
                 Text(Self.measurementFormatter.string(from: temperature))
+                    .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
             } else {
                 Text("N/A")
+                    .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                    .foregroundStyle(.secondary)
             }
-        } label: {
-            Label("Measurement", systemImage: "thermometer.variable")
-                .setAccent(Color.universalAccentColor)
+            
+            Text("Measurement")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
         
         LabeledContent {
-            if let location = viewModel.measurement?.location?.description {
-                Text(location)
-            } else {
-                Text("N/A")
-            }
+            Text(viewModel.measurement?.location?.description ?? "N/A")
         } label: {
-            Label("Location", systemImage: "figure.dance")
-                .setAccent(Color.universalAccentColor)
+            TileLabel(title: "Location", systemImage: "figure.dance", tint: .nordicLake)
         }
         
         LabeledContent {
@@ -59,8 +54,7 @@ struct HealthThermometerView: View {
                 Text("N/A")
             }
         } label: {
-            Label("Timestamp", systemImage: "stopwatch")
-                .setAccent(Color.universalAccentColor)
+            TileLabel(title: "Timestamp", systemImage: "stopwatch", tint: .nordicMiddleGrey)
         }
     }
 }

@@ -31,32 +31,34 @@ struct UARTMessageView: View {
         self.message = message
     }
     
+    @ViewBuilder
+    private var timestamp: some View {
+        if message.showTimestamp {
+            Text(Self.dateFormatter.string(from: message.timestamp))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+        }
+    }
+    
     // MARK: view
     
     var body: some View {
         HStack {
             if message.source == .user {
-                Spacer()
+                Spacer(minLength: 48)
                 
-                VStack(alignment: .trailing) {
-                    if message.showTimestamp {
-                        Text(Self.dateFormatter.string(from: message.timestamp))
-                            .font(.caption)
-                    }
-                    
+                VStack(alignment: .trailing, spacing: 4) {
+                    timestamp
                     message
                 }
             } else {
-                VStack(alignment: .leading) {
-                    if message.showTimestamp {
-                        Text(Self.dateFormatter.string(from: message.timestamp))
-                            .font(.caption)
-                    }
-                    
+                VStack(alignment: .leading, spacing: 4) {
+                    timestamp
                     message
                 }
                 
-                Spacer()
+                Spacer(minLength: 48)
             }
         }
     }
