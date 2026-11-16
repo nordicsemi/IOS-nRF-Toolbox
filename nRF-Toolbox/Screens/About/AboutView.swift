@@ -24,10 +24,19 @@ struct AboutView: View {
             Section {
                 VStack(spacing: 12) {
                     AppIconView()
-                        .frame(width: 96, height: 96)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+                        .frame(width: 104, height: 104)
                         .iridescence()
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.3), lineWidth: 0.75))
+                        .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
+                        .background {
+                            LivingGradient(colors: [.nordicBlue, .nordicLake, .nordicSky], speed: 0.4)
+                                .frame(width: 190, height: 190)
+                                .clipShape(Circle())
+                                .blur(radius: 40)
+                                .opacity(0.55)
+                        }
+                        .padding(.top, 8)
                     
                     VStack(spacing: 2) {
                         Text("nRF Toolbox")

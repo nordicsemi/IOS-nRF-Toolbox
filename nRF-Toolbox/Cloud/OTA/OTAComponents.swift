@@ -9,47 +9,72 @@
 import SwiftUI
 import iOS_Common_Libraries
 
-struct ProgressRow: View {
+struct FirmwareStatusCard: View {
 
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ProgressView()
-
-            Text(text)
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-struct UpdateProgress: View {
-
-    let step: String
+    let phase: OTAPhase
+    let title: String
+    let installedVersion: String?
+    let newVersion: String?
     let progress: Double?
+    let step: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(step)
+        HStack(alignment: .center, spacing: 16) {
+            ZStack {
+                if phase.isWorking {
+                    ProgressRing(progress: progress, tint: phase.tint, lineWidth: 5)
+                } else {
+                    Circle()
+                        .fill(phase.tint.opacity(0.14))
+                }
 
-                Spacer()
-
-                if let progress {
+                if let progress, phase == .updating {
                     Text(progress, format: .percent.precision(.fractionLength(0)))
-                        .font(.callout.monospaced())
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(phase.tint)
                         .contentTransition(.numericText(value: progress))
+                } else {
+                    Image(systemName: phase.icon)
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(phase.tint.gradient)
+                        .contentTransition(.symbolEffect(.replace))
+                        .symbolEffect(.pulse, isActive: phase == .verifying)
+                }
+            }
+            .frame(width: 56, height: 56)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.body.weight(.semibold))
+                    .contentTransition(.interpolate)
+
+                Text(step ?? phase.subtitle)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.interpolate)
+
+                if installedVersion != nil || newVersion != nil {
+                    HStack(spacing: 6) {
+                        if let installedVersion {
+                            VersionChip(text: installedVersion, tint: newVersion == nil ? phase.tint : .secondary)
+                        }
+                        if let newVersion {
+                            Image(systemName: "arrow.right")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.tertiary)
+                            VersionChip(text: newVersion, tint: .indigo, prominent: true)
+                        }
+                    }
+                    .padding(.top, 2)
                 }
             }
 
-            if let progress {
-                ProgressView(value: progress)
-                    .tint(Color.accentColor)
-            } else {
-                IndeterminateProgressView()
-            }
+            Spacer(minLength: 0)
         }
+        .padding(.vertical, 6)
         .animation(.smooth, value: progress)
+        .animation(.smooth, value: phase)
     }
 }

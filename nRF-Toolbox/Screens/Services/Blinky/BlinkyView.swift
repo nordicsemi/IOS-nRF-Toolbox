@@ -13,35 +13,129 @@ import SwiftUI
 
 struct BlinkyView: View {
     
-    // MARK: Environment
-    
     @Environment(BlinkyViewModel.self) private var viewModel: BlinkyViewModel
     
-    // MARK: view
+    var body: some View {
+        HStack(spacing: 12) {
+            LEDTile(isOn: viewModel.isLedOn) {
+                viewModel.isLedOn.toggle()
+            }
+            
+            ButtonTile(isPressed: viewModel.isButtonPressed)
+        }
+        .padding(.vertical, 6)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+    }
+}
+
+private struct LEDTile: View {
+    
+    let isOn: Bool
+    let toggle: () -> Void
     
     var body: some View {
-        LabeledContent {
-            @Bindable var bindableVm = viewModel
-            Toggle(viewModel.isLedOn ? "ON" : "OFF", isOn: $bindableVm.isLedOn)
-        } label: {
-            Label {
-                Text("LED State")
-            } icon: {
-                IconTile(systemName: viewModel.isLedOn ? "lightbulb.max.fill" : "lightbulb",
-                         tint: viewModel.isLedOn ? .nordicSun : .nordicMiddleGrey)
+        Button(action: toggle) {
+            VStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(RadialGradient(colors: [Color.nordicSun.opacity(isOn ? 0.75 : 0), .clear], center: .center, startRadius: 4, endRadius: 60))
+                        .frame(width: 120, height: 120)
+                        .blur(radius: 6)
+                    
+                    Image(systemName: isOn ? "lightbulb.max.fill" : "lightbulb")
+                        .font(.system(size: 46, weight: .regular))
+                        .foregroundStyle(isOn ? AnyShapeStyle(LinearGradient(colors: [.yellow, .nordicFall], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(.tertiary))
+                        .shadow(color: isOn ? .yellow.opacity(0.8) : .clear, radius: 14)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .frame(height: 84)
+                
+                VStack(spacing: 2) {
+                    Text("LED")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(isOn ? "ON" : "OFF")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(isOn ? Color.nordicFall : .secondary)
+                        .contentTransition(.interpolate)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(LinearGradient(colors: [Color.nordicSun.opacity(isOn ? 0.22 : 0), .clear], startPoint: .top, endPoint: .bottom))
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .strokeBorder(Color.nordicSun.opacity(isOn ? 0.6 : 0), lineWidth: 1)
+                    }
             }
         }
-        
-        LabeledContent {
-            StatusPill(text: viewModel.isButtonPressed ? "Pressed" : "Released",
-                       tint: viewModel.isButtonPressed ? .accentColor : .nordicMiddleGrey)
-        } label: {
-            Label {
-                Text("Button State")
-            } icon: {
-                IconTile(systemName: viewModel.isButtonPressed ? "button.horizontal.fill" : "button.horizontal",
-                         tint: viewModel.isButtonPressed ? .accentColor : .nordicMiddleGrey)
+        .buttonStyle(PressableCardStyle())
+        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: isOn)
+        .sensoryFeedback(.impact(weight: .medium), trigger: isOn)
+        .accessibilityLabel("LED")
+        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityIdentifier("blinky_led")
+        .accessibilityHint("Double tap to toggle the LED")
+    }
+}
+
+private struct ButtonTile: View {
+    
+    let isPressed: Bool
+    
+    var body: some View {
+        VStack(spacing: 14) {
+            ZStack {
+                Ellipse()
+                    .fill(Color.black.opacity(0.18))
+                    .frame(width: 74, height: 22)
+                    .offset(y: 26)
+                    .blur(radius: 4)
+                
+                Capsule(style: .continuous)
+                    .fill(Color(uiColor: .systemGray4))
+                    .frame(width: 80, height: 24)
+                    .offset(y: 18)
+                
+                Circle()
+                    .fill(
+                        LinearGradient(colors: isPressed ? [Color.accentColor.mix(with: .white, by: 0.1), Color.accentColor.mix(with: .black, by: 0.2)] : [Color(uiColor: .systemGray5), Color(uiColor: .systemGray3)],
+                                       startPoint: .top, endPoint: .bottom)
+                    )
+                    .frame(width: 64, height: 64)
+                    .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1))
+                    .shadow(color: isPressed ? Color.accentColor.opacity(0.6) : .black.opacity(0.18), radius: isPressed ? 14 : 4, y: isPressed ? 0 : 6)
+                    .offset(y: isPressed ? 10 : 0)
+            }
+            .frame(height: 84)
+            
+            VStack(spacing: 2) {
+                Text("Button")
+                    .font(.subheadline.weight(.semibold))
+                Text(isPressed ? "Pressed" : "Released")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(isPressed ? Color.accentColor : .secondary)
+                    .contentTransition(.interpolate)
             }
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
+        )
+        .animation(.spring(response: 0.2, dampingFraction: 0.6), value: isPressed)
+        .sensoryFeedback(.impact(weight: .light), trigger: isPressed)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Button")
+        .accessibilityValue(isPressed ? "Pressed" : "Released")
     }
 }

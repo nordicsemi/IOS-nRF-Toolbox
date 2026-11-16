@@ -86,6 +86,9 @@ struct StateViews {
         var body: some View {
             List {
                 Section {
+                    ScannerHeroView(count: 0)
+                }
+                Section {
                     ScanResultItem(
                         name: "Two Words",
                         services: [.heartRate, .runningSpeedAndCadence]

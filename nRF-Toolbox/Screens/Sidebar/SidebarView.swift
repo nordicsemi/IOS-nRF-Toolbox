@@ -30,13 +30,15 @@ struct SidebarView: View {
     var body: some View {
         @Bindable var bindableVM = rootViewModel
         List(selection: $bindableVM.selectedCategory) {
-            Section("Connected") {
-                if viewModel.connectedDevices.isEmpty {
-                    NoContentView(title: "No Connected Devices", systemImage: "cable.connector.slash", description: "Open the Scanner from below to connect to one or multiple Devices.")
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 220)
-                        .listRowBackground(Color.clear)
-                } else {
+            Section {
+                SidebarHeroView(connectedCount: viewModel.connectedDevices.count,
+                                appearances: viewModel.connectedDevices.map { ServiceAppearance(services: $0.services) }) {
+                    rootViewModel.selectedCategory = .scanner
+                }
+            }
+            
+            if !viewModel.connectedDevices.isEmpty {
+                Section("Connected") {
                     ForEach(Array(viewModel.connectedDevices.enumerated()), id: \.element.id) { index, device in
                         SidebarDeviceView(device)
                             .tag(RootNavigationView.MenuCategory.device(device))
@@ -60,6 +62,7 @@ struct SidebarView: View {
             
             Section("Scanner") {
                 TileLabel(title: "Connect to Device", systemImage: "dot.radiowaves.right")
+                    .padding(.vertical, 2)
                     .tag(RootNavigationView.MenuCategory.scanner)
                     .accessibilityIdentifier("scannerButton")
             }
@@ -102,6 +105,7 @@ struct SidebarView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .animation(.snappy, value: viewModel.connectedDevices.map(\.id))
         .onChange(of: rootViewModel.selectedCategory) { oldValue, newValue in
             if case .logs(.settings) = newValue, oldValue != newValue {
                 NordicAnalytics.logEvent(LinkOpenEvent(link: .logger))

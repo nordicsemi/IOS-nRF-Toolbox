@@ -28,15 +28,16 @@ struct GlucoseAllRecordsChartView: View {
                 ForEach(viewModel.allRecords, id: \.sequenceNumber) { value in
                     AreaMark(
                         x: .value("Sequence Number", value.sequenceNumber),
-                        y: .value("Glucose Measurement", value.measurement?.value ?? 0.0)
+                        yStart: .value("Minimum", viewModel.minY),
+                        yEnd: .value("Glucose Measurement", value.measurement?.value ?? 0.0)
                     )
-                    .foregroundStyle(LinearGradient(colors: [Color.nordicRed.opacity(0.3), Color.nordicRed.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(LinearGradient(colors: [Color.orange.opacity(0.35), Color.orange.opacity(0.02)], startPoint: .top, endPoint: .bottom))
                     
                     LineMark(
                         x: .value("Sequence Number", value.sequenceNumber),
                         y: .value("Glucose Measurement", value.measurement?.value ?? 0.0)
                     )
-                    .foregroundStyle(Color.nordicRed)
+                    .foregroundStyle(Color.orange)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                     
                     PointMark(
@@ -44,7 +45,7 @@ struct GlucoseAllRecordsChartView: View {
                         y: .value("Glucose Measurement", value.measurement?.value ?? 0.0)
                     )
                     .symbolSize(24)
-                    .foregroundStyle(Color.nordicRed)
+                    .foregroundStyle(Color.orange)
                 }
                 .interpolationMethod(.catmullRom)
             }
@@ -82,7 +83,7 @@ struct GlucoseAllRecordsChartView: View {
             GlucoseListView(viewModel.allRecords)
                 .environment(viewModel)
         } label: {
-            TileLabel(title: "View All Records", systemImage: "list.bullet", tint: .nordicRed)
+            TileLabel(title: "View All Records", systemImage: "list.bullet", tint: .orange)
         }
     }
 }

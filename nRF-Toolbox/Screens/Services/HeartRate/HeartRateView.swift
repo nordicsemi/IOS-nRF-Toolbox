@@ -31,17 +31,10 @@ struct HeartRateChart: View {
                 
                 Spacer()
                 
-                if #available(iOS 18.0, *) {
-                    Image(systemName: "heart.fill")
-                        .font(.title)
-                        .foregroundStyle(Color.nordicRed)
-                        .symbolEffect(.bounce.up, options: .repeat(.periodic(delay: 0.1)))
-                } else {
-                    Image(systemName: "heart.fill")
-                        .font(.title)
-                        .foregroundStyle(Color.nordicRed)
-                }
+                BeatingHeart(bpm: Int(viewModel.data.last?.measurement.heartRateValue ?? 0))
             }
+            
+            HeartRateZonePill(bpm: Int(viewModel.data.last?.measurement.heartRateValue ?? 0))
         
             @Bindable var bindableVM = viewModel
             Chart {
@@ -83,7 +76,7 @@ struct HeartRateChart: View {
                 if let lastMeasurement {
                     StatTile(title: "Sensor Contact",
                              value: lastMeasurement.measurement.sensorContact.description,
-                             systemImage: "hand.rays.fill", tint: .nordicLake)
+                             systemImage: "hand.rays.fill", tint: .nordicLake, compact: true)
                     
                     StatTile(title: "Burnt Calories",
                              value: "\(lastMeasurement.measurement.energyExpended ?? 0)",
@@ -96,7 +89,7 @@ struct HeartRateChart: View {
                 
                 if let sensorLocation = viewModel.location {
                     StatTile(title: "Location", value: sensorLocation.description,
-                             systemImage: "figure.dance", tint: .nordicPink)
+                             systemImage: "figure.dance", tint: .nordicPink, compact: true)
                 }
             }
             
@@ -170,5 +163,63 @@ struct HeartRateView: View {
         } else {
             HeartRateChart()
         }
+    }
+}
+
+
+private struct BeatingHeart: View {
+    
+    let bpm: Int
+    
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
+    var body: some View {
+        TimelineView(.animation(paused: reduceMotion || bpm <= 0)) { timeline in
+            let beat = beatScale(at: timeline.date.timeIntervalSinceReferenceDate)
+            ZStack {
+                Circle()
+                    .fill(Color.red.opacity(0.18 * beat))
+                    .frame(width: 64, height: 64)
+                    .scaleEffect(0.8 + beat * 0.5)
+                    .blur(radius: 4)
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 38))
+                    .foregroundStyle(LinearGradient(colors: [.pink, .red], startPoint: .top, endPoint: .bottom))
+                    .scaleEffect(1 + beat * 0.16)
+                    .shadow(color: .red.opacity(0.45 * beat), radius: 10)
+            }
+        }
+        .frame(width: 64, height: 64)
+        .accessibilityHidden(true)
+    }
+    
+    private func beatScale(at time: TimeInterval) -> Double {
+        guard bpm > 0 else { return 0 }
+        let phase = (time * Double(bpm) / 60).truncatingRemainder(dividingBy: 1)
+        let first = exp(-pow((phase - 0.08) / 0.05, 2))
+        let second = 0.6 * exp(-pow((phase - 0.26) / 0.06, 2))
+        return first + second
+    }
+}
+
+private struct HeartRateZonePill: View {
+    
+    let bpm: Int
+    
+    private var zone: (String, String, Color) {
+        switch bpm {
+        case ..<1: ("Waiting for data", "hourglass", .secondary)
+        case ..<60: ("Resting", "moon.zzz.fill", .indigo)
+        case ..<100: ("Normal", "checkmark.circle.fill", .green)
+        case ..<140: ("Fat burn", "flame.fill", .orange)
+        case ..<170: ("Cardio", "bolt.heart.fill", .red)
+        default: ("Peak", "exclamationmark.triangle.fill", .pink)
+        }
+    }
+    
+    var body: some View {
+        StatusPill(text: LocalizedStringKey(zone.0), systemImage: zone.1, tint: zone.2)
+            .contentTransition(.interpolate)
+            .animation(.smooth, value: zone.0)
     }
 }

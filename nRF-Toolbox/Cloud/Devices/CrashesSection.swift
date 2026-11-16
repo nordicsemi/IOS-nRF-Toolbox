@@ -27,21 +27,20 @@ struct CrashesSection: View {
         if cloud.isConfigured {
             Group {
                 Section {
-                    if viewModel.isLoading {
-                        IndeterminateProgressView()
-                    }
-                    
                     crashes
                 } header: {
-                    Text("nRF Cloud Crashes")
+                    ServiceSectionHeader(title: "nRF Cloud Crashes", appearance: .crashes)
                 }
                 
                 if DeviceCrashesViewModel.showsReboots {
-                    Section("nRF Cloud Reboots") {
+                    Section {
                         reboots
+                    } header: {
+                        ServiceSectionHeader(title: "nRF Cloud Reboots", appearance: .reboots)
                     }
                 }
             }
+            .animation(.snappy, value: viewModel.isLoading)
         }
     }
     
@@ -50,30 +49,13 @@ struct CrashesSection: View {
         if let cloudDevice {
             switch cloud.crashStates[cloudDevice.id] {
             case .none, .loading:
-                Text("Downloading crashes…")
-                    .foregroundStyle(.secondary)
+                CloudLoadingRow(text: "Downloading crashes…")
             case .failed(let message):
                 failure(message) {
                     onRefresh()
                 }
-            case .loaded(let items) where items.isEmpty:
-                HStack {
-                    Label("No crashes reported", systemImage: "checkmark.circle")
-                        .foregroundStyle(Color.accentColor)
-                    
-                    Spacer()
-                    
-                    refreshButton
-                }
             case .loaded(let items):
-                HStack {
-                    Label("\(items.count) crash\(items.count == 1 ? "" : "es") reported", systemImage: "exclamationmark.octagon")
-                        .foregroundStyle(Color.accentColor)
-                    
-                    Spacer()
-                    
-                    refreshButton
-                }
+                CrashHealthRow(count: items.count, latest: items.first?.capturedDate, isLoading: viewModel.isLoading, onRefresh: onRefresh)
                 
                 if let latest = items.first {
                     CrashRow(crash: latest) {
@@ -82,10 +64,9 @@ struct CrashesSection: View {
                 }
                 
                 if items.count > 1 {
-                    Button("See more") {
+                    NavigationStyledButton(title: "See all \(items.count) crashes", systemImage: "list.bullet.rectangle.fill", tint: .nordicRed) {
                         viewModel.showsAllCrashes = true
                     }
-                    .foregroundStyle(Color.accentColor)
                 }
             }
         } else {
@@ -98,21 +79,19 @@ struct CrashesSection: View {
         if let cloudDevice {
             switch cloud.rebootStates[cloudDevice.id] {
             case .none, .loading:
-                ProgressView()
-                    .centered()
+                CloudLoadingRow(text: "Downloading reboots…")
             case .failed(let message):
                 failure(message) {
                     await cloud.loadReboots(for: cloudDevice)
                 }
-            case .loaded(let items) where items.isEmpty:
-                Label("No reboots reported", systemImage: "checkmark.circle")
-                    .foregroundStyle(Color.accentColor)
             case .loaded(let items):
-                Label("\(items.count) reboot\(items.count == 1 ? "" : "s") reported", systemImage: "arrow.clockwise")
-                    .foregroundStyle(Color.accentColor)
+                CrashHealthRow(count: items.count, latest: items.first?.time, noun: ("reboot", "reboots"), appearance: .reboots, isLoading: false, onRefresh: nil)
                 
                 ForEach(items.prefix(Self.displayLimit)) { reboot in
-                    ReportRow(title: reboot.reasonName, date: reboot.time, release: reboot.release)
+                    HStack(spacing: 14) {
+                        GlyphTile(appearance: .reboots, size: 36)
+                        ReportRow(title: reboot.reasonName, date: reboot.time, release: reboot.release)
+                    }
                 }
                 
                 overflow(items.count)
@@ -122,53 +101,23 @@ struct CrashesSection: View {
         }
     }
     
-    private var refreshButton: some View {
-        Button {
-            onRefresh()
-        } label: {
-            Image(systemName: "arrow.clockwise")
-        }
-        .buttonStyle(.borderless)
-        .disabled(viewModel.isLoading)
-        .accessibilityLabel("Refresh crashes")
-    }
-    
     @ViewBuilder
     private var notRegistered: some View {
         if viewModel.lookupFinished {
-            HStack {
-                Label("This device is not registered in the nRF Cloud project", systemImage: "questionmark.circle")
-                    .foregroundStyle(.secondary)
-                
-                Spacer()
-                
-                refreshButton
-            }
+            CloudUnregisteredRow(isLoading: viewModel.isLoading, onRefresh: onRefresh)
             
             if let onAddDevice {
-                Button {
+                CloudPrimaryButton(title: "Add to Project", systemImage: "plus.circle.fill", isWorking: viewModel.isAddingDevice) {
                     Task { await onAddDevice() }
-                } label: {
-                    HStack {
-                        Label("Add to Project", systemImage: "plus.circle")
-                        
-                        if viewModel.isAddingDevice {
-                            Spacer()
-                            ProgressView()
-                        }
-                    }
                 }
-                .foregroundStyle(Color.accentColor)
                 .disabled(viewModel.isAddingDevice)
             }
             
             if let error = viewModel.addDeviceError {
-                Label(error, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(Color.nordicRed)
+                CloudErrorRow(message: error)
             }
         } else {
-            ProgressView()
-                .centered()
+            CloudLoadingRow(text: "Looking up device in nRF Cloud…")
         }
     }
     
@@ -176,18 +125,18 @@ struct CrashesSection: View {
     private func overflow(_ count: Int) -> some View {
         if count > Self.displayLimit {
             Text("and \(count - Self.displayLimit) older")
+                .font(.footnote)
                 .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
         }
     }
     
     @ViewBuilder
     private func failure(_ message: String, retry: @escaping () async -> Void) -> some View {
-        Label(message, systemImage: "exclamationmark.triangle")
-            .foregroundStyle(Color.nordicRed)
+        CloudErrorRow(message: message)
         
-        Button("Retry") {
+        CloudSecondaryButton(title: "Retry", systemImage: "arrow.clockwise") {
             Task { await retry() }
         }
-        .foregroundStyle(Color.accentColor)
     }
 }

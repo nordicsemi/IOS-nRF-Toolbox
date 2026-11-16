@@ -35,6 +35,12 @@ struct DeviceScreen: View {
         @Bindable var deviceViewModel = deviceViewModel
         @Bindable var crashes = crashes
         List {
+            Section {
+                DeviceHeroView()
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+            }
+            
             switch deviceViewModel.screenState {
             case .disconnected:
                 DeviceDisconnectedView()
@@ -101,14 +107,12 @@ struct DeviceScreen: View {
                     }
                 }
                 
-                Section("Device Information") {
+                Section("Device") {
                     NavigationStyledButton(title: "Open Inspector", systemImage: "info.circle.fill", tint: .nordicLake) {
                         deviceViewModel.showDeviceSheet = true
                     }
                     .logAppearance("Open Inspector button", log)
-                }
-                
-                Section("Troubleshooting") {
+                    
                     DisclosureGroup {
                         Text("Turn off and on Bluetooth from Settings (not Control Center) to clear the cache.")
                             .foregroundStyle(Color.secondary)
@@ -118,7 +122,7 @@ struct DeviceScreen: View {
                     .logAppearance("Troubleshooting", log)
                 }
                 
-                Section("Connection") {
+                Section {
                     switch deviceViewModel.device.status {
                     case .userInitiatedDisconnection, .connecting:
                         connectionProgress
@@ -148,7 +152,9 @@ struct DeviceScreen: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(deviceViewModel.device.name ?? "Unnamed")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .animation(.smooth, value: deviceViewModel.isInitialized)
+        .sensoryFeedback(.success, trigger: deviceViewModel.isInitialized) { _, new in new }
         .task(id: crashLoadTrigger) {
             guard crashLoadTrigger.isConnected else { return }
             if deviceViewModel.supportsSMP {

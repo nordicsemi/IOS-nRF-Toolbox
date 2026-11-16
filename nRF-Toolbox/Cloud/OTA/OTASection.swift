@@ -17,133 +17,138 @@ struct OTASection: View {
     var isConnected = true
 
     var body: some View {
+        OTAContent(
+            state: viewModel.state,
+            installedVersion: viewModel.installedVersion,
+            updatedFromVersion: viewModel.updatedFromVersion,
+            updatedToVersion: viewModel.updatedToVersion,
+            lastCheckedDate: viewModel.isBusy ? nil : viewModel.lastCheckedDate,
+            isConnected: isConnected,
+            onCheck: { viewModel.checkForUpdate(peripheral: peripheral) },
+            onInstall: { viewModel.install($0) },
+            onCancel: { viewModel.cancel() }
+        )
+    }
+}
+
+struct OTAContent: View {
+
+    let state: DeviceOTAViewModel.State
+    let installedVersion: String?
+    let updatedFromVersion: String?
+    let updatedToVersion: String?
+    let lastCheckedDate: Date?
+    let isConnected: Bool
+    let onCheck: () -> Void
+    let onInstall: (LatestReleaseInfo) -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
         Section {
-            status
+            FirmwareStatusCard(
+                phase: phase,
+                title: statusTitle,
+                installedVersion: installedVersion,
+                newVersion: newVersion,
+                progress: progress,
+                step: step
+            )
 
             content
         } header: {
-            Text("Firmware Update")
+            ServiceSectionHeader(title: "Firmware Update", appearance: .firmware)
         } footer: {
-            footer
-        }
-    }
-
-    private var status: some View {
-        LabeledContent {
-            if let installed = viewModel.installedVersion {
-                Text(installed)
-                    .font(.callout.monospaced())
-            } else if isChecking {
-                ProgressView()
-            }
-        } label: {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(statusTitle)
-
-                    Text(phase.subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            } icon: {
-                Image(systemName: phase.icon)
-                    .foregroundStyle(phase.tint)
+            if let lastCheckedDate {
+                Text("Last checked \(lastCheckedDate.formatted(.relative(presentation: .named)))")
             }
         }
+        .animation(.smooth, value: phase)
     }
 
     @ViewBuilder
     private var content: some View {
-        switch viewModel.state {
-        case .idle where isChecking, .checking:
-            EmptyView()
+        switch state {
+        case .idle where isChecking, .checking, .verifying, .updating:
+            if case .updating = state {
+                cancelButton
+            }
         case .idle:
-            checkButton(title: "Check for Updates")
+            checkButton(title: "Check for Updates", prominent: true)
         case .upToDate:
             updatedBanner
 
-            checkButton(title: "Check Again")
+            checkButton(title: "Check Again", prominent: false)
         case .available(let release):
-            releaseRows(release)
+            releaseNotes(release)
 
-            Button {
-                viewModel.install(release)
-            } label: {
-                Label("Install \(release.version)", systemImage: "arrow.down.circle")
+            CloudPrimaryButton(title: "Install \(release.version)", systemImage: "arrow.down.circle.fill", tint: .indigo) {
+                onInstall(release)
             }
-            .foregroundStyle(Color.accentColor)
         case .downloading(let release):
-            releaseRows(release)
-
-            ProgressRow(text: "Downloading firmware…")
+            releaseNotes(release)
 
             cancelButton
-        case .updating(let step, let progress):
-            UpdateProgress(step: step, progress: progress)
-
-            cancelButton
-        case .verifying:
-            ProgressRow(text: "Device is restarting. Reading the new version…")
         case .failed(let message):
-            Label(message, systemImage: "exclamationmark.triangle")
-                .foregroundStyle(Color.nordicRed)
+            CloudErrorRow(message: message)
 
-            checkButton(title: "Try Again")
+            checkButton(title: "Try Again", prominent: true)
         }
     }
 
-    @ViewBuilder
-    private var footer: some View {
-        if let date = viewModel.lastCheckedDate, !viewModel.isBusy {
-            Text("Last checked \(date.formatted(.relative(presentation: .named)))")
+    private func checkButton(title: String, prominent: Bool) -> some View {
+        Group {
+            if prominent {
+                CloudPrimaryButton(title: title, systemImage: "arrow.clockwise", tint: .indigo, action: onCheck)
+            } else {
+                CloudSecondaryButton(title: title, systemImage: "arrow.clockwise", tint: .indigo, action: onCheck)
+            }
         }
-    }
-
-    private func checkButton(title: String) -> some View {
-        Button {
-            viewModel.checkForUpdate(peripheral: peripheral)
-        } label: {
-            Label(title, systemImage: "arrow.clockwise")
-        }
-        .foregroundStyle(Color.accentColor)
         .disabled(!isConnected)
     }
 
     private var cancelButton: some View {
-        Button("Cancel", role: .cancel) {
-            viewModel.cancel()
-        }
-        .foregroundStyle(Color.nordicRed)
+        CloudSecondaryButton(title: "Cancel", systemImage: "xmark", tint: .nordicRed, action: onCancel)
     }
 
     @ViewBuilder
-    private func releaseRows(_ release: LatestReleaseInfo) -> some View {
-        LabeledContent("New version available") {
-            Text(release.version)
-                .font(.callout.monospaced())
-        }
-
+    private func releaseNotes(_ release: LatestReleaseInfo) -> some View {
         if !release.notes.trimmed.isEmpty {
-            Text(release.notes)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 6) {
+                Label("What's new", systemImage: "sparkles")
+                    .font(.subheadline.weight(.semibold))
+                    .labelStyle(TintedIconLabelStyle(tint: .indigo))
+                Text(release.notes)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.indigo.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .listRowSeparator(.hidden)
         }
     }
 
     @ViewBuilder
     private var updatedBanner: some View {
-        if let to = viewModel.updatedToVersion {
-            let matches = viewModel.installedVersion == to
+        if let to = updatedToVersion {
+            let matches = installedVersion == to
             let text = matches
-                ? "Updated from \(viewModel.updatedFromVersion ?? "previous version") to \(to)"
-                : "Update to \(to) was sent, but the device reports \(viewModel.installedVersion ?? "an unknown version")"
-            Label(text, systemImage: matches ? "checkmark.seal" : "questionmark.circle")
-                .foregroundStyle(matches ? Color.accentColor : Color.nordicSun)
+                ? "Updated from \(updatedFromVersion ?? "previous version") to \(to)"
+                : "Update to \(to) was sent, but the device reports \(installedVersion ?? "an unknown version")"
+            let tint: Color = matches ? .green : .nordicFall
+            Label(text, systemImage: matches ? "checkmark.seal.fill" : "questionmark.circle.fill")
+                .font(.subheadline)
+                .labelStyle(TintedIconLabelStyle(tint: tint))
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .listRowSeparator(.hidden)
         }
     }
 
     private var isChecking: Bool {
-        switch viewModel.state {
+        switch state {
         case .checking: true
         case .idle: isConnected
         default: false
@@ -151,13 +156,34 @@ struct OTASection: View {
     }
 
     private var phase: OTAPhase {
-        isChecking ? .checking : OTAPhase(viewModel.state)
+        isChecking ? .checking : OTAPhase(state)
     }
 
     private var statusTitle: String {
-        if case .available = viewModel.state, phase == .available {
-            return "Current version"
+        if case .available = state, phase == .available {
+            return "Update available"
         }
         return phase.title
+    }
+
+    private var newVersion: String? {
+        switch state {
+        case .available(let release), .downloading(let release): release.version
+        default: nil
+        }
+    }
+
+    private var progress: Double? {
+        if case .updating(_, let progress) = state { return progress }
+        return nil
+    }
+
+    private var step: String? {
+        switch state {
+        case .downloading: "Downloading firmware…"
+        case .updating(let step, _): step
+        case .verifying: "Device is restarting. Reading the new version…"
+        default: nil
+        }
     }
 }

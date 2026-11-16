@@ -41,9 +41,9 @@ enum OTAPhase: Hashable {
 
     var icon: String {
         switch self {
-        case .idle: "cpu"
+        case .idle: "cpu.fill"
         case .checking: "magnifyingglass"
-        case .upToDate: "checkmark.circle.fill"
+        case .upToDate: "checkmark.seal.fill"
         case .available: "arrow.down.circle.fill"
         case .downloading: "icloud.and.arrow.down.fill"
         case .updating: "arrow.triangle.2.circlepath"
@@ -55,7 +55,9 @@ enum OTAPhase: Hashable {
     var tint: Color {
         switch self {
         case .failed: Color.nordicRed
-        case .idle: .secondary
+        case .idle: .nordicMiddleGrey
+        case .upToDate: .green
+        case .available: .indigo
         default: Color.accentColor
         }
     }

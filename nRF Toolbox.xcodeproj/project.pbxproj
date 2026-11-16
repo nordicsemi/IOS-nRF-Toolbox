@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A7D00A0130AB00030079DA29 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D00A0130AB00020079DA29 /* Theme.swift */; };
 		0108E87B2AF140D800C8B096 /* ChartTimeData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0108E87A2AF140D800C8B096 /* ChartTimeData.swift */; };
 		0108E87E2AF1654D00C8B096 /* BatteryChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0108E87D2AF1654D00C8B096 /* BatteryChart.swift */; };
 		0126B53F2A5EA8B70033BCC3 /* AttributeTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0126B53E2A5EA8B70033BCC3 /* AttributeTable.swift */; };
@@ -114,7 +113,13 @@
 		A7CB67222E967C0D007E1311 /* CGMSWarningOctet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7CB67212E967C08007E1311 /* CGMSWarningOctet.swift */; };
 		A7CB67242E9680E3007E1311 /* UnitGlucoseTrend.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7CB67232E9680E2007E1311 /* UnitGlucoseTrend.swift */; };
 		A7CF97B42E8BBE5500C1E1B3 /* CaloriesResetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7CF97B32E8BBE5400C1E1B3 /* CaloriesResetState.swift */; };
+		A7D00A0130AB00030079DA29 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D00A0130AB00020079DA29 /* Theme.swift */; };
 		A7D0BE0130B100010079DA29 /* RestoringCentralManagerDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D0BE0230B100010079DA29 /* RestoringCentralManagerDelegate.swift */; };
+		A7D152D27CC97C86F96248F3 /* ScannerHeroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D052D27CC97C86F96248F3 /* ScannerHeroView.swift */; };
+		A7D169BB1EADDD69F6FA63B1 /* ServiceAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D069BB1EADDD69F6FA63B1 /* ServiceAppearance.swift */; };
+		A7D19CD86FBB33EFF3351B51 /* SidebarHeroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D09CD86FBB33EFF3351B51 /* SidebarHeroView.swift */; };
+		A7D1BE851594938C9CB0CA14 /* DeviceHeroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D0BE851594938C9CB0CA14 /* DeviceHeroView.swift */; };
+		A7D1E96140CDF431DB2D13DE /* Effects.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D0E96140CDF431DB2D13DE /* Effects.swift */; };
 		A7D2C8E52E7D414700C93C28 /* CGMSFeatureEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D2C8E42E7D414300C93C28 /* CGMSFeatureEnvelope.swift */; };
 		A7D657C42EA2470E00CA7D63 /* UARTCBMPeripheralSpecDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D657C32EA2470300CA7D63 /* UARTCBMPeripheralSpecDelegate.swift */; };
 		A7D7B0D62EBA0254009B69CE /* UARTPresetsXmlParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D7B0D52EBA024F009B69CE /* UARTPresetsXmlParser.swift */; };
@@ -227,7 +232,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		A7D00A0130AB00020079DA29 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		0108E87A2AF140D800C8B096 /* ChartTimeData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartTimeData.swift; sourceTree = "<group>"; };
 		0108E87D2AF1654D00C8B096 /* BatteryChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryChart.swift; sourceTree = "<group>"; };
 		0126B53E2A5EA8B70033BCC3 /* AttributeTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributeTable.swift; sourceTree = "<group>"; };
@@ -348,7 +352,13 @@
 		A7CB67212E967C08007E1311 /* CGMSWarningOctet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGMSWarningOctet.swift; sourceTree = "<group>"; };
 		A7CB67232E9680E2007E1311 /* UnitGlucoseTrend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitGlucoseTrend.swift; sourceTree = "<group>"; };
 		A7CF97B32E8BBE5400C1E1B3 /* CaloriesResetState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaloriesResetState.swift; sourceTree = "<group>"; };
+		A7D00A0130AB00020079DA29 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A7D052D27CC97C86F96248F3 /* ScannerHeroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerHeroView.swift; sourceTree = "<group>"; };
+		A7D069BB1EADDD69F6FA63B1 /* ServiceAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceAppearance.swift; sourceTree = "<group>"; };
+		A7D09CD86FBB33EFF3351B51 /* SidebarHeroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarHeroView.swift; sourceTree = "<group>"; };
 		A7D0BE0230B100010079DA29 /* RestoringCentralManagerDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoringCentralManagerDelegate.swift; sourceTree = "<group>"; };
+		A7D0BE851594938C9CB0CA14 /* DeviceHeroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceHeroView.swift; sourceTree = "<group>"; };
+		A7D0E96140CDF431DB2D13DE /* Effects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Effects.swift; sourceTree = "<group>"; };
 		A7D2C8E42E7D414300C93C28 /* CGMSFeatureEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGMSFeatureEnvelope.swift; sourceTree = "<group>"; };
 		A7D657C32EA2470300CA7D63 /* UARTCBMPeripheralSpecDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UARTCBMPeripheralSpecDelegate.swift; sourceTree = "<group>"; };
 		A7D7B0D52EBA024F009B69CE /* UARTPresetsXmlParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UARTPresetsXmlParser.swift; sourceTree = "<group>"; };
@@ -510,6 +520,11 @@
 				013E5D992AE0545100B9C475 /* Modifiers */,
 				0129F2272A684059002FB3F5 /* LabeledValueView.swift */,
 				A7D00A0130AB00020079DA29 /* Theme.swift */,
+				A7D09CD86FBB33EFF3351B51 /* SidebarHeroView.swift */,
+				A7D052D27CC97C86F96248F3 /* ScannerHeroView.swift */,
+				A7D0BE851594938C9CB0CA14 /* DeviceHeroView.swift */,
+				A7D0E96140CDF431DB2D13DE /* Effects.swift */,
+				A7D069BB1EADDD69F6FA63B1 /* ServiceAppearance.swift */,
 				A7C10D0B30AB00020079DA29 /* SplashView.swift */,
 				A7C10D0B30AB10010079DA29 /* NordicLogoAnimationTypes.swift */,
 				A7C10D0B30AB10000079DA29 /* NordicLogoAnimation.swift */,
@@ -1403,6 +1418,11 @@
 				AAE967342E38D09A00A7B93B /* RSCSFeature.swift in Sources */,
 				0129F2282A684059002FB3F5 /* LabeledValueView.swift in Sources */,
 				A7D00A0130AB00030079DA29 /* Theme.swift in Sources */,
+				A7D19CD86FBB33EFF3351B51 /* SidebarHeroView.swift in Sources */,
+				A7D152D27CC97C86F96248F3 /* ScannerHeroView.swift in Sources */,
+				A7D1BE851594938C9CB0CA14 /* DeviceHeroView.swift in Sources */,
+				A7D1E96140CDF431DB2D13DE /* Effects.swift in Sources */,
+				A7D169BB1EADDD69F6FA63B1 /* ServiceAppearance.swift in Sources */,
 				A7C10D0B30AB00030079DA29 /* SplashView.swift in Sources */,
 				A7C10D0B30AB20010079DA29 /* NordicLogoAnimationTypes.swift in Sources */,
 				A7C10D0B30AB20000079DA29 /* NordicLogoAnimation.swift in Sources */,

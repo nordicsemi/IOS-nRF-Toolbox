@@ -75,9 +75,12 @@ struct NRFCloudProjectSheet: View {
     
     private var header: some View {
         Section {
-            Text("Crashes and reboots of your devices are loaded from the selected nRF Cloud project.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            CloudHeroHeader(
+                title: "Choose a project",
+                message: "Crashes and reboots of your devices are loaded from the selected nRF Cloud project.",
+                symbol: "cloud.fill",
+                colors: [.nordicLake, .nordicBlue, .indigo.mix(with: .nordicLake, by: 0.5)]
+            )
         }
     }
     
@@ -93,10 +96,10 @@ struct NRFCloudProjectSheet: View {
                 HStack {
                     Label {
                         Text(organizationName ?? (cloud.isLoadingProjects ? "Loading…" : "No organization"))
+                            .font(.body.weight(.medium))
                             .foregroundStyle(organizationName == nil ? .secondary : .primary)
                     } icon: {
-                        Image(systemName: "building.2")
-                            .foregroundStyle(Color.accentColor)
+                        GlyphTile(appearance: ServiceAppearance(symbol: "building.2.fill", color: .nordicBlueslate), size: 40)
                     }
                     
                     Spacer()
@@ -116,11 +119,18 @@ struct NRFCloudProjectSheet: View {
     private var projectsSection: some View {
         Section("Projects") {
             if cloud.isLoadingProjects && cloud.projects.isEmpty {
-                ProgressView()
-                    .centered()
+                CloudLoadingRow(text: "Loading projects…")
             } else if cloud.projects.isEmpty && cloud.projectsErrorMessage == nil {
-                Label("No projects in this organization", systemImage: "tray")
-                    .foregroundStyle(.secondary)
+                VStack(spacing: 8) {
+                    Image(systemName: "tray.fill")
+                        .font(.system(size: 28))
+                        .foregroundStyle(.tertiary)
+                    Text("No projects in this organization")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
             } else {
                 ForEach(cloud.projects) { item in
                     projectRow(item)
@@ -133,13 +143,11 @@ struct NRFCloudProjectSheet: View {
     private var errorSection: some View {
         if let message = cloud.projectsErrorMessage {
             Section {
-                Label(message, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(Color.nordicRed)
+                CloudErrorRow(message: message)
                 
-                Button("Try Again") {
+                CloudSecondaryButton(title: "Try Again", systemImage: "arrow.clockwise") {
                     Task { await cloud.loadOrganizations() }
                 }
-                .foregroundStyle(Color.accentColor)
             }
         }
     }
@@ -149,29 +157,7 @@ struct NRFCloudProjectSheet: View {
         return Button {
             project = item.slug
         } label: {
-            HStack {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.name)
-                            .foregroundStyle(.primary)
-                        Text(item.slug)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                } icon: {
-                    Image(systemName: "folder")
-                        .foregroundStyle(Color.accentColor)
-                }
-                
-                Spacer()
-                
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
-                }
-            }
-            .contentShape(Rectangle())
+            ProjectRowView(name: item.name, slug: item.slug, isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

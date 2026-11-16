@@ -147,8 +147,10 @@ extension DeviceDetailsViewModel {
         ForEach(items) { item in
             switch item {
             case .service(let viewModel):
-                Section(viewModel.description) {
+                Section {
                     AnyView(viewModel.attachedView)
+                } header: {
+                    ServiceSectionHeader(title: viewModel.description, appearance: ServiceAppearance(viewModel))
                 }
                 .id(ObjectIdentifier(viewModel as AnyObject))
             case .extra:

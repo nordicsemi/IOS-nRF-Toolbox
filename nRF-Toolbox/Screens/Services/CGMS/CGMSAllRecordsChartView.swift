@@ -28,15 +28,16 @@ struct CGMSAllRecordsChartView: View {
                 ForEach(viewModel.records, id: \.timeOffset) { value in
                     AreaMark(
                         x: .value("Sequence Number", value.timeOffset),
-                        y: .value("Glucose Measurement", value.measurement.value)
+                        yStart: .value("Minimum", viewModel.minY),
+                        yEnd: .value("Glucose Measurement", value.measurement.value)
                     )
-                    .foregroundStyle(LinearGradient(colors: [Color.nordicRed.opacity(0.3), Color.nordicRed.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(LinearGradient(colors: [Color.yellow.mix(with: .orange, by: 0.5).opacity(0.35), Color.yellow.mix(with: .orange, by: 0.5).opacity(0.02)], startPoint: .top, endPoint: .bottom))
                     
                     LineMark(
                         x: .value("Sequence Number", value.timeOffset),
                         y: .value("Glucose Measurement", value.measurement.value)
                     )
-                    .foregroundStyle(Color.nordicRed)
+                    .foregroundStyle(Color.yellow.mix(with: .orange, by: 0.5))
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                     
                     PointMark(
@@ -44,7 +45,7 @@ struct CGMSAllRecordsChartView: View {
                         y: .value("Glucose Measurement", value.measurement.value)
                     )
                     .symbolSize(24)
-                    .foregroundStyle(Color.nordicRed)
+                    .foregroundStyle(Color.yellow.mix(with: .orange, by: 0.5))
                 }
                 .interpolationMethod(.catmullRom)
             }
@@ -82,7 +83,7 @@ struct CGMSAllRecordsChartView: View {
             CGMSRecordList()
                 .environment(viewModel)
         } label: {
-            TileLabel(title: "View All Records", systemImage: "list.bullet", tint: .nordicRed)
+            TileLabel(title: "View All Records", systemImage: "list.bullet", tint: .orange)
         }
     }
 }

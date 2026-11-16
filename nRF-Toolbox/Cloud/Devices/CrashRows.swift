@@ -15,26 +15,22 @@ struct ReportRow: View {
     let release: String?
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(title)
+                .font(.body.weight(.medium))
+                .lineLimit(2)
             
-            if !subtitle.isEmpty {
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                if let date {
+                    Text(date.formatted(.relative(presentation: .named)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let release {
+                    VersionChip(text: "v\(release)")
+                }
             }
         }
-    }
-    
-    private var subtitle: String {
-        var parts: [String] = []
-        if let date {
-            parts.append(date.formatted(date: .abbreviated, time: .shortened))
-        }
-        if let release {
-            parts.append("v\(release)")
-        }
-        return parts.joined(separator: " · ")
     }
 }
 
@@ -45,8 +41,8 @@ struct CrashRow: View {
     
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                IconTile(systemName: "exclamationmark.octagon.fill", tint: .nordicRed)
+            HStack(spacing: 14) {
+                GlyphTile(appearance: .crashes, size: 40)
                 
                 ReportRow(title: crash.title ?? crash.reason ?? "Crash",
                           date: crash.capturedDate, release: crash.release)
@@ -57,7 +53,9 @@ struct CrashRow: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
         }
-        .tint(.primary)
+        .buttonStyle(.plain)
     }
 }

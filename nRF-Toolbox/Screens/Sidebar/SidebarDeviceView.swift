@@ -31,21 +31,37 @@ struct SidebarDeviceView: View {
     // MARK: view
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ScanResultItem(name: device.name ?? "Unnamed", services: device.services, isScanner: false)
-            
-            switch device.status {
-            case .connected:
-                StatusPill(text: "Connected", systemImage: "checkmark.circle.fill", tint: .nordicPower)
-            case .connecting:
-                StatusPill(text: "Connecting", systemImage: "ellipsis.circle.fill", tint: .nordicSun)
-            case .userInitiatedDisconnection:
-                StatusPill(text: "Disconnecting", systemImage: "ellipsis.circle.fill", tint: .nordicSun)
-            case .error(let error):
-                Label("Error: \(error.localizedDescription)", systemImage: "exclamationmark.circle.fill")
-                    .foregroundStyle(Color.nordicRed)
-                    .font(.caption)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 0) {
+                ScanResultItem(name: device.name ?? "Unnamed", services: device.services, isScanner: false)
+                
+                statusIndicator
+                    .padding(.leading, 8)
             }
+            
+            if case .error(let error) = device.status {
+                Text(error.localizedDescription)
+                    .font(.caption)
+                    .foregroundStyle(Color.nordicRed)
+                    .padding(.leading, 58)
+                    .padding(.bottom, 4)
+            }
+        }
+    }
+    
+    @ViewBuilder
+    private var statusIndicator: some View {
+        switch device.status {
+        case .connected:
+            PulseDot(tint: .green)
+                .accessibilityLabel("Connected")
+        case .connecting, .userInitiatedDisconnection:
+            ProgressView()
+                .controlSize(.small)
+        case .error:
+            Image(systemName: "exclamationmark.triangle.fill")
+                .symbolRenderingMode(.multicolor)
+                .accessibilityLabel("Disconnected")
         }
     }
 }

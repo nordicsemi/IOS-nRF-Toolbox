@@ -40,9 +40,29 @@ struct UARTMessagesPreview: View {
         }
         
         if viewModel.messages.isEmpty {
-            Label("No messages", systemImage: "info.circle")
-                .foregroundStyle(.secondary)
-                .listRowSeparator(.hidden)
+            VStack(spacing: 10) {
+                ZStack {
+                    Image(systemName: "bubble.left.fill")
+                        .font(.system(size: 30))
+                        .foregroundStyle(Color(uiColor: .systemGray4))
+                        .offset(x: -14, y: -6)
+                    Image(systemName: "bubble.right.fill")
+                        .font(.system(size: 30))
+                        .foregroundStyle(Color.accentColor.gradient)
+                        .offset(x: 14, y: 8)
+                }
+                .frame(height: 56)
+                
+                Text("No messages yet")
+                    .font(.subheadline.weight(.semibold))
+                Text("Messages you send and receive will appear here.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .listRowSeparator(.hidden)
         }
     }
 }

@@ -22,18 +22,66 @@ struct CrashListScreen: View {
     }
     
     var body: some View {
+        CrashListContent(crashes: crashes, isLoading: viewModel.isLoading) { crash in
+            viewModel.selectedCrash = crash
+        }
+        .navigationTitle("Crashes")
+        .navigationBarTitleDisplayMode(.large)
+    }
+}
+
+struct CrashListContent: View {
+    
+    let crashes: [NRFCloudCrash]
+    let isLoading: Bool
+    let onSelect: (NRFCloudCrash) -> Void
+    
+    private var groups: [(day: Date?, items: [NRFCloudCrash])] {
+        let calendar = Calendar.current
+        var order: [Date?] = []
+        var buckets: [Date?: [NRFCloudCrash]] = [:]
+        for crash in crashes {
+            let day = crash.capturedDate.map { calendar.startOfDay(for: $0) }
+            if buckets[day] == nil { order.append(day) }
+            buckets[day, default: []].append(crash)
+        }
+        return order.map { ($0, buckets[$0] ?? []) }
+    }
+    
+    var body: some View {
         List {
-            if viewModel.isLoading {
-                IndeterminateProgressView()
+            Section {
+                CrashHealthRow(count: crashes.count, latest: crashes.first?.capturedDate, isLoading: isLoading, onRefresh: nil)
             }
             
-            ForEach(crashes) { crash in
-                CrashRow(crash: crash) {
-                    viewModel.selectedCrash = crash
+            ForEach(groups, id: \.day) { group in
+                Section {
+                    ForEach(group.items) { crash in
+                        CrashRow(crash: crash) {
+                            onSelect(crash)
+                        }
+                    }
+                } header: {
+                    Text(title(for: group.day))
                 }
             }
         }
-        .navigationTitle("Crashes")
-        .navigationBarTitleDisplayMode(.inline)
+        .listStyle(.insetGrouped)
+        .overlay(alignment: .top) {
+            if isLoading {
+                ProgressView()
+                    .padding(8)
+                    .background(.regularMaterial, in: Capsule())
+            }
+        }
+        .animation(.snappy, value: crashes)
+    }
+    
+    private func title(for day: Date?) -> String {
+        guard let day else { return "Unknown date" }
+        let calendar = Calendar.current
+        if calendar.isDateInToday(day) { return "Today" }
+        if calendar.isDateInYesterday(day) { return "Yesterday" }
+        return day.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 }

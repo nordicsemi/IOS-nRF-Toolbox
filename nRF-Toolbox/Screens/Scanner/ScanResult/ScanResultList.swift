@@ -28,6 +28,11 @@ struct ScanResultList: View {
         let groups = cloud.group(viewModel.devices)
         let ordered = groups.inRange + groups.other
         List {
+            Section {
+                ScannerHeroView(count: viewModel.devices.count)
+            }
+            .listSectionSpacing(.compact)
+            
             if cloud.isConfigured {
                 Section {
                     TileLabel(title: "\(groups.inRangeCloudCount) of \(cloud.devices.count) nRF Cloud devices in range",
@@ -52,16 +57,7 @@ struct ScanResultList: View {
                 ForEach(groups.other) { device in
                     deviceRow(device, index: ordered.firstIndex(where: { $0.id == device.id }) ?? 0)
                 }
-                
-                HStack(spacing: 10) {
-                    ProgressView()
-                    
-                    Text("Scanning...")
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-                .listRowBackground(Color.clear)
+
             } header: {
                 if cloud.isConfigured {
                     Text("Other Devices")
@@ -75,8 +71,8 @@ struct ScanResultList: View {
             if !groups.offline.isEmpty {
                 Section("nRF Cloud - offline devices") {
                     ForEach(groups.offline) { device in
-                        HStack(spacing: 12) {
-                            IconTile(systemName: "cloud.slash.fill", tint: .nordicMiddleGrey, size: 36)
+                        HStack(spacing: 14) {
+                            GlyphTile(appearance: ServiceAppearance(symbol: "icloud.slash.fill", color: .nordicMiddleGrey), size: 44)
                             
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(device.displayName)
@@ -95,6 +91,8 @@ struct ScanResultList: View {
             }
         }
         .listStyle(.insetGrouped)
+        .animation(.snappy, value: viewModel.devices.map(\.id))
+        .sensoryFeedback(.success, trigger: viewModel.connectedDevices.count) { old, new in new > old }
     }
     
     private func deviceRow(_ device: ConnectedDevicesViewModel.ScanResult, index: Int) -> some View {
@@ -115,7 +113,7 @@ struct ScanResultList: View {
             }
         } label: {
             ScanResultItem(name: device.name, services: device.services,
-                           showProgress: viewModel.connectingDevice == device)
+                           showProgress: viewModel.connectingDevice == device, rssi: device.rssi)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("scanner_item_\(index)")

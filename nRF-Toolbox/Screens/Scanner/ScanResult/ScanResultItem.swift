@@ -21,10 +21,12 @@ struct ScanResultItem: View {
     private let inProgress: Bool
     private let isScanner: Bool
     private let hasSupportedServices: Bool
+    private let rssi: Int?
     
     // MARK: init
     
-    init(name: String?, services: Set<Service>, showProgress: Bool = false, isScanner: Bool = true) {
+    init(name: String?, services: Set<Service>, showProgress: Bool = false, isScanner: Bool = true, rssi: Int? = nil) {
+        self.rssi = rssi
         self.name = name
         self.services = services
         self.inProgress = showProgress
@@ -35,12 +37,12 @@ struct ScanResultItem: View {
     // MARK: view
     
     var body: some View {
-        HStack(spacing: 12) {
-            IconTile(systemName: "cpu", tint: isScanner ? .accentColor : .nordicLake, size: 36)
+        HStack(spacing: 14) {
+            GlyphTile(appearance: ServiceAppearance(services: services), size: 44)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(name ?? "Unnamed Device")
-                    .font(.body.weight(.medium))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(isScanner && name == nil ? .secondary : .primary)
                     .lineLimit(1)
 
@@ -52,13 +54,14 @@ struct ScanResultItem: View {
 
             if inProgress {
                 ProgressView()
-            } else if isScanner {
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .transition(.scale.combined(with: .opacity))
+            } else if let rssi, rssi < 0 {
+                SignalBars(rssi: rssi)
+                    .transition(.opacity)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
         .contentShape(Rectangle())
+        .animation(.snappy, value: inProgress)
     }
 }

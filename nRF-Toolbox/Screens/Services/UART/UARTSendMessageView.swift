@@ -27,6 +27,9 @@ struct UARTSendMessageView: View {
             }
             .buttonStyle(.plain)
             .opacity(viewModel.newMessage.isEmpty ? 0.4 : 1)
+            .scaleEffect(viewModel.newMessage.isEmpty ? 0.9 : 1)
+            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: viewModel.newMessage.isEmpty)
+            .sensoryFeedback(.impact(weight: .light), trigger: viewModel.messages.count)
             .accessibilityLabel("Send")
         }
         .onAppear {

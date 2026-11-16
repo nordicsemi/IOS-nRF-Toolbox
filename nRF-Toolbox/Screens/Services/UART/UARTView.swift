@@ -20,18 +20,22 @@ struct UARTView: View {
     // MARK: view
     
     var body: some View {
-        Label("Latest Messages", systemImage: "bubble.left.and.bubble.right.fill")
-            .font(.headline)
-            .listRowSeparator(.hidden)
-        
         UARTMessagesPreview(viewModel.messages.suffix(4))
         
         UARTSendMessageView()
             .fixedListRowSeparatorPadding()
         
-        NavigationLink("All Messages (\(viewModel.messages.count))") {
+        NavigationLink {
             UARTMessagesList()
                 .environment(viewModel)
+        } label: {
+            LabeledContent {
+                Text("\(viewModel.messages.count)")
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(viewModel.messages.count)))
+            } label: {
+                TileLabel(title: "All Messages", systemImage: "bubble.left.and.text.bubble.right.fill", tint: .nordicBlue)
+            }
         }
     }
 }
