@@ -55,7 +55,8 @@ struct CrashesSection: View {
                     onRefresh()
                 }
             case .loaded(let items):
-                CrashHealthRow(count: items.count, latest: items.first?.capturedDate, isLoading: viewModel.isLoading, onRefresh: onRefresh)
+                let total = cloud.crashPaging[cloudDevice.id]?.totalCount ?? items.count
+                CrashHealthRow(count: total, latest: items.first?.capturedDate, isLoading: viewModel.isLoading, onRefresh: onRefresh)
                 
                 if let latest = items.first {
                     CrashRow(crash: latest) {
@@ -63,8 +64,8 @@ struct CrashesSection: View {
                     }
                 }
                 
-                if items.count > 1 {
-                    NavigationStyledButton(title: "See all \(items.count) crashes", systemImage: "list.bullet.rectangle.fill", tint: .nordicRed) {
+                if total > 1 {
+                    NavigationStyledButton(title: "See all \(total) crashes", systemImage: "list.bullet.rectangle.fill", tint: .nordicRed) {
                         viewModel.showsAllCrashes = true
                     }
                 }

@@ -20,6 +20,14 @@ final class NRFCloudViewModel {
         let inRangeCloudCount: Int
     }
     
+    struct CrashPaging: Equatable {
+        var lastPage: Int
+        var hasMore: Bool
+        var totalCount: Int?
+        var isLoadingMore = false
+        var errorMessage: String?
+    }
+    
     enum LoadState<Value: Equatable>: Equatable {
         case loading
         case loaded(Value)
@@ -28,6 +36,7 @@ final class NRFCloudViewModel {
     
     private(set) var devices: [NRFCloudDevice] = []
     private(set) var crashStates: [String: LoadState<[NRFCloudCrash]>] = [:]
+    private(set) var crashPaging: [String: CrashPaging] = [:]
     private(set) var rebootStates: [String: LoadState<[NRFCloudReboot]>] = [:]
     private(set) var isLoading = false
     private(set) var errorMessage: String?
@@ -159,10 +168,39 @@ final class NRFCloudViewModel {
     
     func loadCrashes(for device: NRFCloudDevice) async {
         Self.markLoading(&crashStates, deviceID: device.id)
-        crashStates[device.id] = await loadState(kind: "crashes", deviceID: device.id) {
-            let crashes = try await self.repository.listCrashes(serial: device.id)
-            return crashes.sorted { ($0.capturedDate ?? .distantPast) > ($1.capturedDate ?? .distantPast) }
+        do {
+            let page = try await repository.listCrashes(serial: device.id, page: 1)
+            crashStates[device.id] = .loaded(Self.sortedByDate(page.crashes))
+            crashPaging[device.id] = CrashPaging(lastPage: page.page, hasMore: page.hasMore, totalCount: page.totalCount)
+        } catch {
+            log.error("Loading crashes for \(device.id) failed: \(error.localizedDescription)")
+            crashStates[device.id] = .failed(error.localizedDescription)
+            crashPaging[device.id] = nil
         }
+    }
+    
+    func loadMoreCrashes(for device: NRFCloudDevice) async {
+        guard case .loaded(let loaded) = crashStates[device.id],
+              var paging = crashPaging[device.id], paging.hasMore, !paging.isLoadingMore else { return }
+        paging.isLoadingMore = true
+        paging.errorMessage = nil
+        crashPaging[device.id] = paging
+        do {
+            let page = try await repository.listCrashes(serial: device.id, page: paging.lastPage + 1)
+            let knownIDs = Set(loaded.map(\.id))
+            let merged = loaded + page.crashes.filter { !knownIDs.contains($0.id) }
+            crashStates[device.id] = .loaded(Self.sortedByDate(merged))
+            crashPaging[device.id] = CrashPaging(lastPage: page.page, hasMore: page.hasMore, totalCount: page.totalCount ?? paging.totalCount)
+        } catch {
+            log.error("Loading more crashes for \(device.id) failed: \(error.localizedDescription)")
+            paging.isLoadingMore = false
+            paging.errorMessage = error.localizedDescription
+            crashPaging[device.id] = paging
+        }
+    }
+    
+    private static func sortedByDate(_ crashes: [NRFCloudCrash]) -> [NRFCloudCrash] {
+        crashes.sorted { ($0.capturedDate ?? .distantPast) > ($1.capturedDate ?? .distantPast) }
     }
     
     func crashDetail(for crash: NRFCloudCrash) async throws -> NRFCloudCrashDetail {
@@ -198,6 +236,7 @@ final class NRFCloudViewModel {
     private func resetData() {
         devices = []
         crashStates = [:]
+        crashPaging = [:]
         rebootStates = [:]
         errorMessage = nil
     }

@@ -13,6 +13,7 @@ struct NRFCloudService {
 
     private static let host = "api.memfault.com"
     private static let perPage = 100
+    private static let crashesPerPage = 20
     private static let maxPages = 5
 
     private let log = NordicLog.cloud("NRFCloudService")
@@ -61,16 +62,25 @@ struct NRFCloudService {
         _ = try await post(path: selection.createPath("devices"), token: token, body: body)
     }
 
-    func listCrashes(token: String, selection: NRFCloudSelection, serial: String) async throws -> [NRFCloudCrash] {
-        log.info("Listing crashes for device \(serial)")
-        let crashes: [NRFCloudCrash] = try await fetchAll(
-            token: token, selection: selection,
-            resource: "traces",
-            query: [URLQueryItem(name: "device", value: serial)],
-            maxPages: Self.maxPages
+    func listCrashes(token: String, selection: NRFCloudSelection, serial: String, page: Int) async throws -> NRFCloudCrashPage {
+        log.info("Listing crashes for device \(serial), page \(page)")
+        let data = try await get(
+            path: selection.createPath("traces"),
+            query: [
+                URLQueryItem(name: "device", value: serial),
+                URLQueryItem(name: "page", value: String(page)),
+                URLQueryItem(name: "per_page", value: String(Self.crashesPerPage))
+            ],
+            token: token
         )
-        log.info("Fetched \(crashes.count) crash(es) for device \(serial)")
-        return crashes
+        let result = try JSONDecoder().decode(MemfaultPage<NRFCloudCrash>.self, from: data)
+        log.info("Fetched \(result.data.count) crash(es) for device \(serial), page \(page) of \(result.paging.pageCount)")
+        return NRFCloudCrashPage(
+            crashes: result.data,
+            page: page,
+            pageCount: result.paging.pageCount,
+            totalCount: result.paging.totalCount
+        )
     }
 
     func listReboots(token: String, selection: NRFCloudSelection, serial: String) async throws -> [NRFCloudReboot] {

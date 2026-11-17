@@ -21,8 +21,18 @@ struct CrashListScreen: View {
         return items
     }
     
+    private var paging: NRFCloudViewModel.CrashPaging? {
+        guard let device = viewModel.cloudDevice else { return nil }
+        return cloud.crashPaging[device.id]
+    }
+    
     var body: some View {
-        CrashListContent(crashes: crashes, isLoading: viewModel.isLoading) { crash in
+        CrashListContent(crashes: crashes, totalCount: paging?.totalCount, hasMore: paging?.hasMore ?? false,
+                         isLoadingMore: paging?.isLoadingMore ?? false, loadMoreError: paging?.errorMessage,
+                         isLoading: viewModel.isLoading, onLoadMore: {
+            guard let device = viewModel.cloudDevice else { return }
+            await cloud.loadMoreCrashes(for: device)
+        }) { crash in
             viewModel.selectedCrash = crash
         }
         .navigationTitle("Crashes")
@@ -33,7 +43,12 @@ struct CrashListScreen: View {
 struct CrashListContent: View {
     
     let crashes: [NRFCloudCrash]
+    let totalCount: Int?
+    let hasMore: Bool
+    let isLoadingMore: Bool
+    let loadMoreError: String?
     let isLoading: Bool
+    let onLoadMore: () async -> Void
     let onSelect: (NRFCloudCrash) -> Void
     
     private var groups: [(day: Date?, items: [NRFCloudCrash])] {
@@ -52,7 +67,7 @@ struct CrashListContent: View {
         List {
             Group {
                 Section {
-                    CrashHealthRow(count: crashes.count, latest: crashes.first?.capturedDate, isLoading: isLoading, onRefresh: nil)
+                    CrashHealthRow(count: totalCount ?? crashes.count, latest: crashes.first?.capturedDate, isLoading: isLoading, onRefresh: nil)
                 }
             
                 ForEach(groups, id: \.day) { group in
@@ -64,6 +79,22 @@ struct CrashListContent: View {
                         }
                     } header: {
                         Text(title(for: group.day))
+                    }
+                }
+                
+                if hasMore {
+                    Section {
+                        if let loadMoreError {
+                            CloudErrorRow(message: loadMoreError)
+                        }
+                        
+                        if isLoadingMore {
+                            CloudLoadingRow(text: "Loading more crashes…")
+                        } else {
+                            CloudSecondaryButton(title: "Load More", systemImage: "arrow.down.circle.fill", tint: .nordicRed) {
+                                Task { await onLoadMore() }
+                            }
+                        }
                     }
                 }
             }

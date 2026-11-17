@@ -59,10 +59,10 @@ final class NRFCloudRepository {
         try await service.addDevice(token: token, selection: selection, serial: serial, hardwareVersion: hardwareVersion, nickname: nickname)
     }
 
-    func listCrashes(serial: String) async throws -> [NRFCloudCrash] {
+    func listCrashes(serial: String, page: Int) async throws -> NRFCloudCrashPage {
         guard let selection else { throw NRFCloudError.notFound("No project selected.") }
         let token = try await token()
-        return try await service.listCrashes(token: token, selection: selection, serial: serial)
+        return try await service.listCrashes(token: token, selection: selection, serial: serial, page: page)
     }
 
     func listReboots(serial: String) async throws -> [NRFCloudReboot] {

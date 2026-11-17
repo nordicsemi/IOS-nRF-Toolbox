@@ -21,9 +21,11 @@ internal struct MemfaultPage<T: Decodable>: Decodable {
     struct Paging: Decodable {
         
         let pageCount: Int
+        let totalCount: Int?
         
         enum CodingKeys: String, CodingKey {
             case pageCount = "page_count"
+            case totalCount = "total_count"
         }
     }
 }

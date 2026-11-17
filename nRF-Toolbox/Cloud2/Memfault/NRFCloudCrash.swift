@@ -47,3 +47,12 @@ extension Date {
         self = date
     }
 }
+
+struct NRFCloudCrashPage: Equatable {
+    let crashes: [NRFCloudCrash]
+    let page: Int
+    let pageCount: Int
+    let totalCount: Int?
+
+    var hasMore: Bool { page < pageCount }
+}
