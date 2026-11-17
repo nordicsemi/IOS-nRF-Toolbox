@@ -81,6 +81,7 @@ final class DeviceDetailsViewModel {
     var isInitialized: Bool = false
     var isManualReconnect: Bool = false
     var validatesAdvertisedServices: Bool = true
+    var previouslySupportedSMP: Bool = false
 
     // MARK: init
     
@@ -172,7 +173,8 @@ extension DeviceDetailsViewModel {
     }
     
     var supportsSMP: Bool {
-        discoveredServices.contains { $0.uuid == CBUUID(string: "8D53DC1D-1DB7-4CD3-868B-8A527460AA84") }
+        guard !discoveredServices.isEmpty else { return previouslySupportedSMP }
+        return discoveredServices.contains { $0.uuid == CBUUID(string: "8D53DC1D-1DB7-4CD3-868B-8A527460AA84") }
     }
     
     // MARK: discoverSupportedServices()

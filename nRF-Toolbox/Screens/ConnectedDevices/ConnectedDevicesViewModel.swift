@@ -265,6 +265,7 @@ extension ConnectedDevicesViewModel {
             )
             viewModel.isManualReconnect = isManualReconnect
             viewModel.validatesAdvertisedServices = previousViewModel == nil
+            viewModel.previouslySupportedSMP = previousServiceViewModels != nil && previousViewModel?.supportsSMP == true
             deviceViewModels[device.id] = viewModel
             
             if autoReconnectBlockedDevices.insert(device.id).inserted {
