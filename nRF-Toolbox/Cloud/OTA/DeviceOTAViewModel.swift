@@ -26,7 +26,6 @@ final class DeviceOTAViewModel: NSObject {
         case failed(String)
     }
 
-    private static let autoCheckInterval: TimeInterval = 20
     private static let verificationAttempts = 4
     private static let firstVerificationDelay: Duration = .seconds(4)
     private static let retryVerificationDelay: Duration = .seconds(3)
@@ -50,12 +49,13 @@ final class DeviceOTAViewModel: NSObject {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var pendingRelease: LatestReleaseInfo?
     @ObservationIgnored private var currentPeripheral: UUID?
+    @ObservationIgnored private var hasAutoChecked = false
     @ObservationIgnored private let otaManager = OTAManager()
     @ObservationIgnored private let log = NordicLog.cloud("DeviceOTAViewModel")
 
     func autoCheck(peripheral identifier: UUID) {
-        guard !isBusy else { return }
-        if let last = lastCheckedDate, Date().timeIntervalSince(last) < Self.autoCheckInterval { return }
+        guard !isBusy, !hasAutoChecked else { return }
+        hasAutoChecked = true
         checkForUpdate(peripheral: identifier)
     }
 
