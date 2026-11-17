@@ -40,10 +40,6 @@ struct QuickStartView: View {
                             .strokeBorder(Color.glassStroke, lineWidth: 0.75)
                     }
             }
-            .overlay(alignment: .topLeading) {
-                SilkscreenLabel(text: viewModel.board.displayName)
-                    .padding(12)
-            }
             .overlay(alignment: .topTrailing) {
                 CornerMark()
                     .stroke(Color.nordicPower.opacity(0.6), lineWidth: 1)
