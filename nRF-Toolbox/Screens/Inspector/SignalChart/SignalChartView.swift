@@ -118,22 +118,22 @@ struct SignalChart: View {
                 .foregroundStyle(Color.nordicGlow)
                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                 .shadow(color: Color.nordicGlow.opacity(0.7), radius: 6)
-            }
-            
-            if let last = environment.chartData.last {
-                PointMark(
-                    x: .value("Time", last.date),
-                    y: .value("Signal", last.signal)
-                )
-                .symbolSize(110)
-                .foregroundStyle(.white)
-                
-                PointMark(
-                    x: .value("Time", last.date),
-                    y: .value("Signal", last.signal)
-                )
-                .symbolSize(36)
-                .foregroundStyle(last.style)
+
+                if data.id == environment.chartData.last?.id {
+                    PointMark(
+                        x: .value("Time", data.date),
+                        y: .value("Signal", data.signal)
+                    )
+                    .symbolSize(110)
+                    .foregroundStyle(.white)
+
+                    PointMark(
+                        x: .value("Time", data.date),
+                        y: .value("Signal", data.signal)
+                    )
+                    .symbolSize(36)
+                    .foregroundStyle(data.style)
+                }
             }
         }
         .chartXAxis(.hidden)

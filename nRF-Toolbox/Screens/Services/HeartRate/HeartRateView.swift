@@ -61,8 +61,22 @@ struct HeartRateChart: View {
                     .foregroundStyle(tint.mix(with: .white, by: 0.3))
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.catmullRom)
+
+                    if value.date == viewModel.data.last?.date {
+                        PointMark(
+                            x: .value("Date", value.date),
+                            y: .value("Heart Rate", value.measurement.heartRateValue)
+                        )
+                        .symbol {
+                            Circle()
+                                .fill(.white)
+                                .frame(width: 11, height: 11)
+                                .overlay(Circle().stroke(tint, lineWidth: 3))
+                                .shadow(color: tint, radius: 6)
+                        }
+                    }
                 }
-                
+
                 if let peak, viewModel.data.count > 2 {
                     PointMark(
                         x: .value("Date", peak.date),
@@ -79,20 +93,6 @@ struct HeartRateChart: View {
                                 .font(.caption2)
                                 .foregroundStyle(Color.inkMuted)
                         }
-                    }
-                }
-                
-                if let last = viewModel.data.last {
-                    PointMark(
-                        x: .value("Date", last.date),
-                        y: .value("Heart Rate", last.measurement.heartRateValue)
-                    )
-                    .symbol {
-                        Circle()
-                            .fill(.white)
-                            .frame(width: 11, height: 11)
-                            .overlay(Circle().stroke(tint, lineWidth: 3))
-                            .shadow(color: tint, radius: 6)
                     }
                 }
             }

@@ -77,19 +77,19 @@ struct BatteryChart: View {
                 .foregroundStyle(tint.mix(with: .white, by: 0.25))
                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.catmullRom)
-            }
-            
-            if let last = data.last {
-                PointMark(
-                    x: .value("Date", last.date),
-                    y: .value("Battery Level", last.value.level)
-                )
-                .symbol {
-                    Circle()
-                        .fill(.white)
-                        .frame(width: 10, height: 10)
-                        .overlay(Circle().stroke(tint, lineWidth: 3))
-                        .shadow(color: tint, radius: 6)
+
+                if item.date == data.last?.date {
+                    PointMark(
+                        x: .value("Date", item.date),
+                        y: .value("Battery Level", item.value.level)
+                    )
+                    .symbol {
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 10, height: 10)
+                            .overlay(Circle().stroke(tint, lineWidth: 3))
+                            .shadow(color: tint, radius: 6)
+                    }
                 }
             }
         }

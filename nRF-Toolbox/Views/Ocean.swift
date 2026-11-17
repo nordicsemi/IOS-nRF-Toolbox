@@ -254,16 +254,18 @@ struct GlowCurveView: View {
         GeometryReader { proxy in
             let rect = CGRect(origin: .zero, size: proxy.size).insetBy(dx: 0, dy: 8)
             let points = GlowCurve.points(values, range: range, in: rect)
-            ZStack {
+            ZStack(alignment: .topLeading) {
                 GlowCurveFill(values: values, range: range)
                     .fill(LinearGradient(colors: [tint.opacity(0.42), tint.opacity(0.05)], startPoint: .top, endPoint: .bottom))
-                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .frame(width: rect.width, height: rect.height)
+                    .offset(y: rect.minY)
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
                     .clipped()
-                    .padding(.vertical, 8)
                 GlowCurve(values: values, range: range)
                     .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
                     .shadow(color: tint.opacity(0.7), radius: 6)
-                    .padding(.vertical, 8)
+                    .frame(width: rect.width, height: rect.height)
+                    .offset(y: rect.minY)
                 if let last = points.last {
                     Circle()
                         .fill(.white)

@@ -57,24 +57,24 @@ struct CGMSAllRecordsChartView: View {
                             .frame(width: 7, height: 7)
                             .overlay(Circle().stroke(tint, lineWidth: 2))
                     }
-                }
-                
-                if let last = viewModel.records.last {
-                    PointMark(
-                        x: .value("Sequence Number", last.timeOffset),
-                        y: .value("Glucose Measurement", last.measurement.value)
-                    )
-                    .symbol {
-                        Circle()
-                            .fill(.white)
-                            .frame(width: 12, height: 12)
-                            .overlay(Circle().stroke(tint, lineWidth: 3))
-                            .shadow(color: tint, radius: 6)
-                    }
-                    .annotation(position: .top, spacing: 6, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
-                        Text(String(format: "%.1f", last.measurement.value))
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.white)
+                    
+                    if value.timeOffset == viewModel.records.last?.timeOffset {
+                        PointMark(
+                            x: .value("Sequence Number", value.timeOffset),
+                            y: .value("Glucose Measurement", value.measurement.value)
+                        )
+                        .symbol {
+                            Circle()
+                                .fill(.white)
+                                .frame(width: 12, height: 12)
+                                .overlay(Circle().stroke(tint, lineWidth: 3))
+                                .shadow(color: tint, radius: 6)
+                        }
+                        .annotation(position: .top, spacing: 6, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                            Text(String(format: "%.1f", value.measurement.value))
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.white)
+                        }
                     }
                 }
             }
