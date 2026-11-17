@@ -123,16 +123,53 @@ struct ScanResultList: View {
         .accessibilityIdentifier("scanner_item_\(index)")
     }
 
+    private enum SetupOutcome {
+        case pending(seen: Bool)
+        case ready(Device)
+        case failed
+    }
+
     private func navigateToConnectedDevice(id: UUID) async {
-        for _ in 0..<50 {
-            if let connectedDevice = viewModel.connectedDevices.first(where: { $0.id == id }),
-               let deviceViewModel = viewModel.deviceViewModel(for: id),
-               deviceViewModel.isInitialized || deviceViewModel.errors.error != nil {
-                rootViewModel.selectedCategory = RootNavigationView.MenuCategory.device(connectedDevice)
-                return
+        let (changes, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        defer { continuation.finish() }
+        var iterator = changes.makeAsyncIterator()
+        var seen = false
+
+        while true {
+            let outcome = withObservationTracking {
+                setupOutcome(for: id, seen: seen)
+            } onChange: {
+                continuation.yield()
             }
-            try? await Task.sleep(nanoseconds: 100_000_000)
+
+            switch outcome {
+            case .ready(let device):
+                rootViewModel.selectedCategory = RootNavigationView.MenuCategory.device(device)
+                return
+            case .failed:
+                log.error("Device disconnected before service discovery completed for id: \(id)")
+                return
+            case .pending(let isSeen):
+                seen = isSeen
+                guard await iterator.next() != nil else { return }
+            }
         }
-        log.error("Timed out waiting for service discovery to complete for id: \(id)")
+    }
+
+    private func setupOutcome(for id: UUID, seen: Bool) -> SetupOutcome {
+        guard let device = viewModel.connectedDevices.first(where: { $0.id == id }) else {
+            return seen ? .failed : .pending(seen: false)
+        }
+        switch device.status {
+        case .error, .userInitiatedDisconnection:
+            return .failed
+        case .connected, .connecting:
+            break
+        }
+        if let deviceViewModel = viewModel.deviceViewModel(for: id),
+           deviceViewModel.isInitialized || deviceViewModel.errors.error != nil {
+            return .ready(device)
+        }
+        return .pending(seen: true)
     }
 }
