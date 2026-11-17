@@ -105,9 +105,9 @@ struct LogsPreviewScreen: View {
                     }
                     .scrollTargetLayout()
                     .glassCard()
-                    .padding(.horizontal, 16)
                     .padding(.bottom, 16)
                 }
+                .padding(.horizontal, 16)
                 .onAppear {
                     scrollPosition.scrollTo(edge: .bottom)
                 }
