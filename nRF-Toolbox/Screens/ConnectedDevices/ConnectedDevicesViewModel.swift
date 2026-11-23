@@ -167,7 +167,7 @@ extension ConnectedDevicesViewModel {
         do {
             _ = try await centralManager.connect(peripheral)
                 .timeout(.seconds(5), scheduler: DispatchQueue.main, customError: {
-                    ConnectionError.connectionTimeout
+                    ConnectionError.reconnectionTimeout
                 })
                 .first()
                 .firstValue
@@ -383,6 +383,7 @@ extension ConnectedDevicesViewModel {
     enum ConnectionError: LocalizedError {
         case bluetoothUnavailable
         case connectionTimeout
+        case reconnectionTimeout
         case connectionLost
         case ongoingConnection
         
@@ -392,6 +393,8 @@ extension ConnectedDevicesViewModel {
                 return "The connection was lost because Bluetooth was disabled."
             case .connectionTimeout:
                 return "Timeout when attempting to connect."
+            case .reconnectionTimeout:
+                return "The device disconnected. Failed to reconnect."
             case .connectionLost:
                 return "The connection to the device has been lost."
             case .ongoingConnection:
