@@ -17,7 +17,6 @@ struct CrashesSection: View {
     
     let viewModel: DeviceCrashesViewModel
     let onRefresh: () -> Void
-    let onAddDevice: (() async -> Void)?
     
     private var cloudDevice: NRFCloudDevice? {
         viewModel.cloudDevice
@@ -106,17 +105,6 @@ struct CrashesSection: View {
     private var notRegistered: some View {
         if viewModel.lookupFinished {
             CloudUnregisteredRow(isLoading: viewModel.isLoading, onRefresh: onRefresh)
-            
-            if let onAddDevice {
-                CloudPrimaryButton(title: "Add to Project", systemImage: "plus.circle.fill", isWorking: viewModel.isAddingDevice) {
-                    Task { await onAddDevice() }
-                }
-                .disabled(viewModel.isAddingDevice)
-            }
-            
-            if let error = viewModel.addDeviceError {
-                CloudErrorRow(message: error)
-            }
         } else {
             CloudLoadingRow(text: "Looking up device in nRF Cloud…")
         }

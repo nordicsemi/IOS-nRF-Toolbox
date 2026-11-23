@@ -202,7 +202,7 @@ struct DeviceScreen: View {
             
             CrashesSection(viewModel: crashes, onRefresh: {
                 crashes.request(identifiers: crashIdentifiers, cloud: cloudViewModel, reason: "manual refresh")
-            }, onAddDevice: crashLoadTrigger.isConnected ? { await addDeviceToCloud() } : nil)
+            })
         }
     }
     
@@ -212,19 +212,6 @@ struct DeviceScreen: View {
     
     private var baseIdentifiers: [String?] {
         [deviceViewModel.deviceInfo?.serialNumber, deviceViewModel.device.name]
-    }
-    
-    private func addDeviceToCloud() async {
-        let identity = crashes.memfaultIdentity
-        guard let serial = identity?.deviceSerialNumber.trimmed.nonEmpty
-                ?? deviceViewModel.deviceInfo?.serialNumber?.trimmed.nonEmpty
-                ?? deviceViewModel.device.name?.trimmed.nonEmpty else { return }
-        let name = deviceViewModel.device.name?.trimmed.nonEmpty
-        await crashes.addDevice(serial: serial,
-                                hardwareVersion: identity?.hardwareVersion.trimmed.nonEmpty
-                                    ?? deviceViewModel.deviceInfo?.hardwareRevision?.trimmed.nonEmpty ?? "unknown",
-                                nickname: name == serial ? nil : name,
-                                identifiers: crashIdentifiers, cloud: cloudViewModel)
     }
     
     private var crashLoadTrigger: CrashLoadTrigger {

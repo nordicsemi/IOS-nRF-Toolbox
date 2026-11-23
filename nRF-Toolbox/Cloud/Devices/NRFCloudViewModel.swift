@@ -142,11 +142,6 @@ final class NRFCloudViewModel {
         }
     }
     
-    func addDevice(serial: String, hardwareVersion: String, nickname: String?) async throws {
-        try await repository.addDevice(serial: serial, hardwareVersion: hardwareVersion, nickname: nickname)
-        await refresh()
-    }
-    
     func remember(serial: String, for peripheral: UUID) {
         let key = serial.trimmed.lowercased()
         guard !key.isEmpty, knownSerials[peripheral.uuidString] != key else { return }

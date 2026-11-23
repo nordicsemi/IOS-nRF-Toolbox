@@ -55,13 +55,6 @@ struct NRFCloudService {
         return devices
     }
 
-    func addDevice(token: String, selection: NRFCloudSelection, serial: String, hardwareVersion: String, nickname: String?) async throws {
-        log.info("Adding device \(serial) to \(selection.organization)/\(selection.project)")
-        var body = ["device_serial": serial, "hardware_version": hardwareVersion]
-        if let nickname { body["nickname"] = nickname }
-        _ = try await post(path: selection.createPath("devices"), token: token, body: body)
-    }
-
     func listCrashes(token: String, selection: NRFCloudSelection, serial: String, page: Int) async throws -> NRFCloudCrashPage {
         log.info("Listing crashes for device \(serial), page \(page)")
         let data = try await get(
