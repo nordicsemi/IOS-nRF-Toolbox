@@ -13,7 +13,6 @@ struct SidebarHeroView: View {
                 Circle()
                     .fill(RadialGradient(colors: [Color.nordicBlue.opacity(0.5), .clear], center: .center, startRadius: 4, endRadius: 70))
                     .frame(width: 150, height: 150)
-                    .blur(radius: 10)
                 AppIconView()
                     .frame(width: 68, height: 68)
                     .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
@@ -26,6 +25,7 @@ struct SidebarHeroView: View {
                     .shadow(color: Color.nordicBlue.opacity(0.5), radius: 16, y: 6)
             }
             .frame(height: 104)
+            .padding(.top, 28)
 
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("\(connectedCount)")
