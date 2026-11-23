@@ -128,7 +128,6 @@
 		A7D7B0DA2EBA1E59009B69CE /* XMLFileDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D7B0D92EBA1E56009B69CE /* XMLFileDocument.swift */; };
 		A7D851D52FFCDFF4003C8D68 /* ObservabilityServiceStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D851D42FFCDFEE003C8D68 /* ObservabilityServiceStatus.swift */; };
 		A7D854F72FFD3CB0003C8D68 /* NavigationStyledButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D854F62FFD3CAF003C8D68 /* NavigationStyledButton.swift */; };
-		A7D9A1012F00000100E3DB89 /* DeviceDisconnectedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D9A1002F00000100E3DB89 /* DeviceDisconnectedView.swift */; };
 		A7E289352EB35E70007199DB /* CoreBluetoothMock in Frameworks */ = {isa = PBXBuildFile; productRef = A7E289342EB35E70007199DB /* CoreBluetoothMock */; };
 		A7EBBC2F2EBDF336000001DF /* SequenceItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EBBC2E2EBDF334000001DF /* SequenceItemView.swift */; };
 		A7ED617B2FFE48010041A317 /* Device.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7ED617A2FFE47FF0041A317 /* Device.swift */; };
@@ -368,7 +367,6 @@
 		A7D7B0D92EBA1E56009B69CE /* XMLFileDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XMLFileDocument.swift; sourceTree = "<group>"; };
 		A7D851D42FFCDFEE003C8D68 /* ObservabilityServiceStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObservabilityServiceStatus.swift; sourceTree = "<group>"; };
 		A7D854F62FFD3CAF003C8D68 /* NavigationStyledButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationStyledButton.swift; sourceTree = "<group>"; };
-		A7D9A1002F00000100E3DB89 /* DeviceDisconnectedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDisconnectedView.swift; sourceTree = "<group>"; };
 		A7E289322EB35E5F007199DB /* IOS-CoreBluetooth-Mock */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = "IOS-CoreBluetooth-Mock"; path = "../IOS-CoreBluetooth-Mock"; sourceTree = "<group>"; };
 		A7EBBC2E2EBDF334000001DF /* SequenceItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequenceItemView.swift; sourceTree = "<group>"; };
 		A7ED617A2FFE47FF0041A317 /* Device.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Device.swift; sourceTree = "<group>"; };
@@ -652,7 +650,6 @@
 				A7D854F62FFD3CAF003C8D68 /* NavigationStyledButton.swift */,
 				A7C30C372EF53E1300E3DB89 /* ServiceDiscoveryErrorView.swift */,
 				A7C30C392EF53E1300E3DB89 /* ServiceDiscoveryProgressView.swift */,
-				A7D9A1002F00000100E3DB89 /* DeviceDisconnectedView.swift */,
 				A77FD2622EB120E0007B05C0 /* CBMCharacteristicPropertiesExt.swift */,
 				0164A4852AD84A170093E501 /* DeviceDetailsViewModel.swift */,
 				01CEB4242AE9100300945105 /* DeviceScreen.swift */,
@@ -1465,7 +1462,6 @@
 				AAC0D99F2D80514900F25096 /* AboutView.swift in Sources */,
 				A7C30C382EF53E1800E3DB89 /* ServiceDiscoveryErrorView.swift in Sources */,
 				A7C30C3A2EF53E1800E3DB89 /* ServiceDiscoveryProgressView.swift in Sources */,
-				A7D9A1012F00000100E3DB89 /* DeviceDisconnectedView.swift in Sources */,
 				AA95CBD12D084C8B00D1FBC6 /* Error.swift in Sources */,
 				AAB2398A2DCA174600101F9D /* UARTMessagesPreview.swift in Sources */,
 				AAF7DE622CFDD4BC000A347A /* SidebarDeviceView.swift in Sources */,

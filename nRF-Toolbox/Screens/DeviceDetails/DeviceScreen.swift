@@ -44,9 +44,6 @@ struct DeviceScreen: View {
             
             switch deviceViewModel.screenState {
             case .disconnected:
-                DeviceDisconnectedView()
-                    .logAppearance("DeviceDisconnectedView", log)
-
                 switch deviceViewModel.device.status {
                 case .error(let error):
                     if (error as? ConnectedDevicesViewModel.ConnectionError) != .connectionLost {
