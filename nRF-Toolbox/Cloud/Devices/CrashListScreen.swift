@@ -31,9 +31,17 @@ struct CrashListScreen: View {
                          isLoadingMore: paging?.isLoadingMore ?? false, loadMoreError: paging?.errorMessage,
                          isLoading: viewModel.isLoading, onLoadMore: {
             guard let device = viewModel.cloudDevice else { return }
-            await cloud.loadMoreCrashes(for: device)
+            if paging?.isExpanded == true {
+                await cloud.loadMoreCrashes(for: device)
+            } else {
+                await cloud.expandCrashes(for: device)
+            }
         }) { crash in
             viewModel.selectedCrash = crash
+        }
+        .task {
+            guard let device = viewModel.cloudDevice else { return }
+            await cloud.expandCrashes(for: device)
         }
         .navigationTitle("Crashes")
         .navigationBarTitleDisplayMode(.large)

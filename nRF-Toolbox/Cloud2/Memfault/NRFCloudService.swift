@@ -13,7 +13,7 @@ struct NRFCloudService {
 
     private static let host = "api.memfault.com"
     private static let perPage = 100
-    private static let crashesPerPage = 20
+    static let crashesPerPage = 20
     private static let maxPages = 5
 
     private let log = NordicLog.cloud("NRFCloudService")
@@ -55,14 +55,14 @@ struct NRFCloudService {
         return devices
     }
 
-    func listCrashes(token: String, selection: NRFCloudSelection, serial: String, page: Int) async throws -> NRFCloudCrashPage {
+    func listCrashes(token: String, selection: NRFCloudSelection, serial: String, page: Int, perPage: Int) async throws -> NRFCloudCrashPage {
         log.info("Listing crashes for device \(serial), page \(page)")
         let data = try await get(
             path: selection.createPath("traces"),
             query: [
                 URLQueryItem(name: "device", value: serial),
                 URLQueryItem(name: "page", value: String(page)),
-                URLQueryItem(name: "per_page", value: String(Self.crashesPerPage))
+                URLQueryItem(name: "per_page", value: String(perPage))
             ],
             token: token
         )
