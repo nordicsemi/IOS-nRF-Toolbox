@@ -60,7 +60,7 @@ struct DeviceScreen: View {
                         } label: {
                             Label("Reconnect", systemImage: "arrow.clockwise")
                         }
-                        .buttonStyle(PrimaryCapsuleButtonStyle())
+                        .buttonStyle(PrimaryCapsuleButtonStyle(showsGlow: false))
                         .floatingActionRow()
                         .accessibilityIdentifier("reconnect_button")
                         .logAppearance("Reconnect button", log)

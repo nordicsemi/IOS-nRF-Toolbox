@@ -151,6 +151,7 @@ extension View {
 struct PrimaryCapsuleButtonStyle: ButtonStyle {
 
     var tint: Color = .nordicBlue
+    var showsGlow = true
 
     @Environment(\.isEnabled) private var isEnabled
 
@@ -164,7 +165,7 @@ struct PrimaryCapsuleButtonStyle: ButtonStyle {
                 Capsule(style: .continuous)
                     .fill(LinearGradient(colors: [tint.mix(with: .white, by: 0.15), tint.mix(with: .black, by: 0.1)], startPoint: .top, endPoint: .bottom))
                     .overlay(Capsule(style: .continuous).strokeBorder(.white.opacity(0.25), lineWidth: 0.75))
-                    .shadow(color: tint.opacity(configuration.isPressed ? 0.2 : 0.45), radius: 14, y: 6)
+                    .shadow(color: tint.opacity(showsGlow ? (configuration.isPressed ? 0.2 : 0.45) : 0), radius: 14, y: 6)
             }
             .opacity(isEnabled ? 1 : 0.45)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
