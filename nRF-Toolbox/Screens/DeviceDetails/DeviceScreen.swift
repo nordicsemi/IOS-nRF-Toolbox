@@ -198,7 +198,7 @@ struct DeviceScreen: View {
             }
             
             CrashesSection(viewModel: crashes, onRefresh: {
-                crashes.request(identifiers: crashIdentifiers, cloud: cloudViewModel, reason: "manual refresh")
+                crashes.request(identifiers: crashIdentifiers, cloud: cloudViewModel, reason: "manual refresh", reloadsDevices: true)
             })
         }
     }

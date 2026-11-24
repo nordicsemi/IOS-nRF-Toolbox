@@ -58,9 +58,6 @@ struct PeripheralScannerScreen: View {
         .onAppear {
             viewModel.refresh()
         }
-        .task {
-            await cloud.refresh()
-        }
         .onDisappear {
             viewModel.stopScanning()
         }

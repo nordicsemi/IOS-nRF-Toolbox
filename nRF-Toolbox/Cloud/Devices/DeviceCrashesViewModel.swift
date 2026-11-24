@@ -19,6 +19,7 @@ final class DeviceCrashesViewModel {
         let identifiers: [String?]
         let cloud: NRFCloudViewModel
         let reason: String
+        let reloadsDevices: Bool
     }
     
     static let showsReboots = false
@@ -66,13 +67,13 @@ final class DeviceCrashesViewModel {
         request(identifiers: identifiers, cloud: cloud, reason: "first connection")
     }
     
-    func request(identifiers: [String?], cloud: NRFCloudViewModel, reason: String) {
+    func request(identifiers: [String?], cloud: NRFCloudViewModel, reason: String, reloadsDevices: Bool = false) {
         if pending != nil {
             log.info("Crash reload (\(reason)) replaces the queued one.")
         } else if worker != nil {
             log.info("Crash reload (\(reason)) queued behind the running one.")
         }
-        pending = Request(identifiers: identifiers, cloud: cloud, reason: reason)
+        pending = Request(identifiers: identifiers, cloud: cloud, reason: reason, reloadsDevices: reloadsDevices)
         isLoading = true
         guard worker == nil else { return }
         worker = Task { [weak self] in
@@ -102,7 +103,13 @@ final class DeviceCrashesViewModel {
     
     private func perform(_ request: Request) async {
         let cloud = request.cloud
-        await cloud.refresh()
+        if request.reloadsDevices {
+            await cloud.refresh()
+        } else {
+            while cloud.isLoading {
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
         cloudDevice = cloud.cloudDevice(matching: request.identifiers)
         lookupFinished = true
         guard let cloudDevice else { return }
