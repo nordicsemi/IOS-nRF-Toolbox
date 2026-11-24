@@ -17,7 +17,7 @@ struct NRFCloudSection: View {
     @Binding var showProjectSheet: Bool
     
     var body: some View {
-        Section("nRF Cloud") {
+        Section("nRF Cloud (experimental)") {
             if let userName = account.userName {
                 CloudAccountRow(userName: userName) {
                     account.signOut()

@@ -28,7 +28,7 @@ struct CrashesSection: View {
                 Section {
                     crashes
                 } header: {
-                    ServiceSectionHeader(title: "nRF Cloud Crashes", appearance: .crashes)
+                    ServiceSectionHeader(title: "nRF Cloud Crashes (experimental)", appearance: .crashes)
                 }
                 
                 if DeviceCrashesViewModel.showsReboots {
