@@ -53,8 +53,8 @@ private struct ThermometerHero: View {
         guard let celsius else { return .nordicGlow }
         switch celsius {
         case ..<36: return .cyan
-        case ..<37.5: return .green
-        case ..<38.5: return .orange
+        case ..<37: return .green
+        case ...38: return .orange
         default: return .red
         }
     }
@@ -62,9 +62,9 @@ private struct ThermometerHero: View {
     private var status: String {
         guard let celsius else { return "Waiting for measurement" }
         switch celsius {
-        case ..<36: return "Below normal"
-        case ..<37.5: return "Normal"
-        case ..<38.5: return "Elevated"
+        case ..<36: return "Low"
+        case ..<37: return "Normal"
+        case ...38: return "Elevated"
         default: return "High"
         }
     }
