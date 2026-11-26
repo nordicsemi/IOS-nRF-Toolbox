@@ -124,7 +124,9 @@ extension CuffPressureViewModel {
             .sink(receiveCompletion: { [log] _ in
                 log.debug("Completion")
             }, receiveValue: { [weak self] newValue in
-                self?.currentValue = newValue
+                withAnimation(.smooth) {
+                    self?.currentValue = newValue
+                }
             })
             .store(in: &cancellables)
     }

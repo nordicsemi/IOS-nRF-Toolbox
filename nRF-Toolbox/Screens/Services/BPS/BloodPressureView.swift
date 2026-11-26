@@ -51,10 +51,12 @@ struct BloodPressureGrid: View {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(String(format: "%.0f", measurement.systolicPressure.value))
                         .foregroundStyle(.white)
+                        .contentTransition(.numericText(value: measurement.systolicPressure.value))
                     Text("/")
                         .foregroundStyle(Color.inkFaint)
                     Text(String(format: "%.0f", measurement.diastolicPressure.value))
                         .foregroundStyle(.white)
+                        .contentTransition(.numericText(value: measurement.diastolicPressure.value))
                     Text(" " + measurement.systolicPressure.unit.symbol)
                         .font(.headline.weight(.semibold))
                         .foregroundStyle(Color.inkMuted)
@@ -63,7 +65,6 @@ struct BloodPressureGrid: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .contentTransition(.numericText())
                 
                 Text("Systolic / Diastolic")
                     .font(.subheadline.weight(.semibold))
