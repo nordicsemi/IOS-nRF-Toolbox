@@ -22,6 +22,11 @@ enum LogsUpdateReason {
     case olderPagePrepended
 }
 
+struct ExportedLogs: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 @MainActor
 @Observable
 class LogsSettingsViewModel {
@@ -32,7 +37,9 @@ class LogsSettingsViewModel {
     var lastUpdateReason: LogsUpdateReason = .filterReset
     var logsMeta: LogsMeta? = nil
     var isLoading: Bool = false
-    
+    private(set) var isExporting: Bool = false
+    var exportedLogs: ExportedLogs? = nil
+
     private let searchTextSubject = CurrentValueSubject<String, Never>("")
     var searchText: String = "" {
         didSet {
@@ -46,6 +53,7 @@ class LogsSettingsViewModel {
         }
     }
     
+    private let container: ModelContainer
     private let readDataSource: LogsReadDataSource
 
     private let itemsPerPage: Int = 100
@@ -59,6 +67,7 @@ class LogsSettingsViewModel {
     
     init(container: ModelContainer) {
         log.debug("\(type(of: self)).\(#function)")
+        self.container = container
         self.readDataSource = LogsReadDataSource(modelContainer: container)
         setupObservers()
         fetchLogsCount()
@@ -199,6 +208,37 @@ class LogsSettingsViewModel {
         }
     }
 
+    func exportLogs() {
+        guard !isExporting else { return }
+        isExporting = true
+
+        let container = container
+        let fileName = "nRF-Toolbox-Logs-\(Int(Date().timeIntervalSince1970)).txt"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let result: Result<URL, Error>
+            do {
+                try LogsReadDataSource.exportAll(container: container, to: url)
+                result = .success(url)
+            } catch {
+                result = .failure(error)
+            }
+
+            await self?.finishExport(result)
+        }
+    }
+
+    private func finishExport(_ result: Result<URL, Error>) {
+        isExporting = false
+        switch result {
+        case .success(let url):
+            exportedLogs = ExportedLogs(url: url)
+        case .failure(let error):
+            log.error("Logs export failed: \(error.localizedDescription)")
+        }
+    }
+    
     private nonisolated func fetchLogsCount() {
         Task.detached { [weak self] in
             guard let self = self else { return }

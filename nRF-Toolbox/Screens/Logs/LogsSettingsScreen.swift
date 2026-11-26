@@ -6,6 +6,7 @@
 //  Copyright © 2026 Nordic Semiconductor. All rights reserved.
 //
 
+import LinkPresentation
 import SwiftData
 import SwiftUI
 import iOS_Common_Libraries
@@ -68,16 +69,20 @@ struct LogsSettingsScreen: View {
             }
             
             Section("Actions") {
-                ShareLink(
-                    item: LogsTransfarable(),
-                    preview: SharePreview(
-                        "nRF Toolbox Logs",
-                        image: Image("AppIconPreview")
-                    )) {
-                        TileLabel(title: "Share logs", systemImage: "square.and.arrow.up")
+                Button {
+                    viewModel.exportLogs()
+                } label: {
+                    HStack {
+                        TileLabel(title: viewModel.isExporting ? "Preparing logs…" : "Share logs", systemImage: "square.and.arrow.up")
                             .foregroundStyle(.white)
+                        Spacer()
+                        if viewModel.isExporting {
+                            ProgressView()
+                                .tint(.white)
+                        }
                     }
-                    .disabled(viewModel.logs == nil)
+                }
+                .disabled(viewModel.logs == nil || viewModel.isExporting)
                 
                 Button(role: .destructive) {
                     isDeleteDialogShown = true
@@ -91,6 +96,11 @@ struct LogsSettingsScreen: View {
         }
         .listStyle(.insetGrouped)
         .oceanScreen()
+        .onChange(of: viewModel.exportedLogs?.id) {
+            guard let exported = viewModel.exportedLogs else { return }
+            viewModel.exportedLogs = nil
+            LogsSharePresenter.present(exported.url)
+        }
         .alert("Clear All Logs?", isPresented: $isDeleteDialogShown) {
             Button("Delete", role: .destructive) {
                 appViewModel.clearLogs()
@@ -102,6 +112,57 @@ struct LogsSettingsScreen: View {
         } message: {
             Text("This action cannot be undone.")
         }
+    }
+}
+
+@MainActor
+private enum LogsSharePresenter {
+    
+    static func present(_ url: URL) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first,
+              var top = scene.keyWindow?.rootViewController else { return }
+        while let presented = top.presentedViewController {
+            top = presented
+        }
+        
+        let controller = UIActivityViewController(activityItems: [LogsFileItem(url: url)], applicationActivities: nil)
+        if let popover = controller.popoverPresentationController {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        top.present(controller, animated: true)
+    }
+}
+
+private final class LogsFileItem: NSObject, UIActivityItemSource {
+    
+    let url: URL
+    
+    init(url: URL) {
+        self.url = url
+    }
+    
+    func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+        url
+    }
+    
+    func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+        url
+    }
+    
+    func activityViewController(_ activityViewController: UIActivityViewController, subjectForActivityType activityType: UIActivity.ActivityType?) -> String {
+        "nRF Toolbox Logs"
+    }
+    
+    func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.title = "nRF Toolbox Logs"
+        if let icon = UIImage(named: "AppIconPreview") {
+            metadata.iconProvider = NSItemProvider(object: icon)
+        }
+        return metadata
     }
 }
 

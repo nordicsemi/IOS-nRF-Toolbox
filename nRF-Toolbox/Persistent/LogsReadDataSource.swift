@@ -22,6 +22,17 @@ actor LogsReadDataSource {
     func fetchAll() throws -> [LogItemDomain] {
         return try fetch(searchText: "", logLevel: .error)
     }
+
+    nonisolated static func exportAll(container: ModelContainer, to url: URL) throws {
+        let context = ModelContext(container)
+        let descriptor = FetchDescriptor<LogDb>(
+            sortBy: [SortDescriptor(\.timestamp, order: .reverse)]
+        )
+        let text = try context.fetch(descriptor)
+            .map { LogItemDomain(from: $0).displayString }
+            .joined(separator: "\n")
+        try Data(text.utf8).write(to: url, options: .atomic)
+    }
     
     func fetch(searchText: String, logLevel: LogLevel) throws -> [LogItemDomain] {
         try modelContext
