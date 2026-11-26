@@ -68,11 +68,7 @@ struct SignalChart: View {
                 }
             }
             
-            if #available(iOS 17, macOS 14, *) {
-                scalableChart()
-            } else {
-                pureChart()
-            }
+            pureChart()
             
             HStack {
                 SilkscreenLabel(text: "1 Hz · dBm")
@@ -83,19 +79,7 @@ struct SignalChart: View {
             }
         }
         .padding(.vertical, 6)
-        .animation(.smooth, value: environment.chartData.count)
-    }
-    
-    @available(macOS 14.0, *)
-    @available(iOS 17.0, *)
-    @ViewBuilder
-    private func scalableChart() -> some View {
-        @Bindable var environment = environment
-        pureChart()
-            .chartScrollableAxes(.horizontal)
-            .chartXScale(domain: [environment.minDate, environment.maxDate], range: .plotDimension(padding: 8))
-            .chartXVisibleDomain(length: SignalChartViewModel.Environment.visibleDomain)
-            .chartScrollPosition(x: $environment.scrollPosition)
+        .animation(.smooth, value: environment.chartData.last?.id)
     }
     
     @ViewBuilder
@@ -118,22 +102,22 @@ struct SignalChart: View {
                 .foregroundStyle(Color.nordicGlow)
                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                 .shadow(color: Color.nordicGlow.opacity(0.7), radius: 6)
-
-                if data.id == environment.chartData.last?.id {
-                    PointMark(
-                        x: .value("Time", data.date),
-                        y: .value("Signal", data.signal)
-                    )
-                    .symbolSize(110)
-                    .foregroundStyle(.white)
-
-                    PointMark(
-                        x: .value("Time", data.date),
-                        y: .value("Signal", data.signal)
-                    )
-                    .symbolSize(36)
-                    .foregroundStyle(data.style)
-                }
+            }
+            
+            if let last = environment.chartData.last {
+                PointMark(
+                    x: .value("Time", last.date),
+                    y: .value("Signal", last.signal)
+                )
+                .symbolSize(110)
+                .foregroundStyle(.white)
+                
+                PointMark(
+                    x: .value("Time", last.date),
+                    y: .value("Signal", last.signal)
+                )
+                .symbolSize(36)
+                .foregroundStyle(last.style)
             }
         }
         .chartXAxis(.hidden)
@@ -146,7 +130,9 @@ struct SignalChart: View {
                     .foregroundStyle(Color.inkFaint)
             }
         }
+        .chartXScale(domain: environment.xDomain, range: .plotDimension(padding: 8))
         .chartYScale(domain: [environment.lowest, environment.highest], range: .plotDimension(padding: 8))
         .frame(height: 180)
+        .transaction { $0.animation = nil }
     }
 }

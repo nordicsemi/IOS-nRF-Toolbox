@@ -122,14 +122,8 @@ final class BatteryViewModel: SupportedServiceViewModel {
             .sink { completion in
 
             } receiveValue: { [unowned self] level in
-                var lvlData = level
-                while lvlData.count < Self.batteryLevelDataLength {
-                    let date = (lvlData.last?.date).map { Date(timeInterval: 1, since: $0) } ?? Date()
-                    lvlData.append(.init(value: 0, date: date))
-                }
-                
                 currentBatteryLevel = level.last?.value.level
-                batteryLevelData = lvlData
+                batteryLevelData = level
             }
             .store(in: &cancellables)
     }

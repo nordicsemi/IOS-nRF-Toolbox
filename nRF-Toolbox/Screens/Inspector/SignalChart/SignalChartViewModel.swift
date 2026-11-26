@@ -60,10 +60,6 @@ import Charts
                     log.debug("Timer failure.")
                 }
             } receiveValue: { [unowned self] newSignalItem in
-                let diff = newSignalItem.date.timeIntervalSince1970 - environment.scrollPosition.timeIntervalSince1970
-                if diff < CGFloat(Environment.visibleDomain + 5) || environment.chartData.isEmpty {
-                    environment.scrollPosition = .now
-                }
                 environment.chartData.append(newSignalItem)
 
                 if environment.chartData.count > Environment.capacity {
@@ -72,6 +68,8 @@ import Charts
 
                 guard let first = environment.chartData.first,
                       let last = environment.chartData.last else { return }
+
+                environment.xDomain = last.date.addingTimeInterval(-TimeInterval(Environment.visibleDomain))...last.date
 
                 var minSignal = first.signal
                 var maxSignal = minSignal
@@ -82,8 +80,6 @@ import Charts
 
                 environment.lowest = minSignal - 5
                 environment.highest = maxSignal + 5
-                environment.minDate = first.date.addingTimeInterval(-2)
-                environment.maxDate = last.date.addingTimeInterval(2)
             }
             .store(in: &cancellable)
     }
@@ -113,18 +109,15 @@ extension SignalChartViewModel {
         // MARK: Constants
         
         static let visibleDomain = 60
-        fileprivate static let capacity = 180
+        fileprivate static let capacity = visibleDomain + 2
         
         // MARK: Properties
         
         fileprivate(set) var chartData: [ChartData] = []
-        var scrollPosition = Date()
+        fileprivate(set) var xDomain: ClosedRange<Date> = Date.now.addingTimeInterval(-TimeInterval(visibleDomain))...Date.now
         
         fileprivate(set) var lowest: Int = -100
         fileprivate(set) var highest: Int = -40
-        
-        var minDate: Date = .distantPast
-        var maxDate: Date = .distantFuture
         
         private let log = NordicLog(category: "SignalChartViewModel.Environment",
                                     subsystem: "com.nordicsemi.nrf-toolbox")
