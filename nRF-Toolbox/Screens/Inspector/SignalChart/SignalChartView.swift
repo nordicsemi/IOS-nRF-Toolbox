@@ -130,7 +130,7 @@ struct SignalChart: View {
                     .foregroundStyle(Color.inkFaint)
             }
         }
-        .chartXScale(domain: environment.xDomain, range: .plotDimension(padding: 8))
+        .chartXScale(domain: environment.xDomain)
         .chartYScale(domain: [environment.lowest, environment.highest], range: .plotDimension(padding: 8))
         .frame(height: 180)
         .transaction { $0.animation = nil }

@@ -62,14 +62,11 @@ import Charts
             } receiveValue: { [unowned self] newSignalItem in
                 environment.chartData.append(newSignalItem)
 
-                if environment.chartData.count > Environment.capacity {
-                    environment.chartData.removeFirst()
-                }
+                let domainStart = newSignalItem.date.addingTimeInterval(-TimeInterval(Environment.visibleDomain))
+                environment.chartData.removeAll { $0.date < domainStart }
+                environment.xDomain = domainStart...newSignalItem.date
 
-                guard let first = environment.chartData.first,
-                      let last = environment.chartData.last else { return }
-
-                environment.xDomain = last.date.addingTimeInterval(-TimeInterval(Environment.visibleDomain))...last.date
+                guard let first = environment.chartData.first else { return }
 
                 var minSignal = first.signal
                 var maxSignal = minSignal
