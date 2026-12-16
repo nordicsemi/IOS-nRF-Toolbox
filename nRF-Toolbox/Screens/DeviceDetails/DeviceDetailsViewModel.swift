@@ -28,6 +28,7 @@ final class DeviceDetailsViewModel {
     
     // MARK: Private Properties
     
+    @ObservationIgnored private var didLogCloudDeviceConnection = false
     private var discoveredServices: [CBService] = []
     private var connectionCancellables = Set<AnyCancellable>()
     private var serviceCancellables = Set<AnyCancellable>()
@@ -36,6 +37,12 @@ final class DeviceDetailsViewModel {
     let peripheral: Peripheral
     
     var id: UUID { peripheral.peripheral.identifier }
+    
+    func logCloudDeviceConnection() {
+        guard !didLogCloudDeviceConnection else { return }
+        didLogCloudDeviceConnection = true
+        NordicAnalytics.logEvent(CloudDeviceConnectedEvent())
+    }
     
     var errors: ErrorsHolder = ErrorsHolder()
     

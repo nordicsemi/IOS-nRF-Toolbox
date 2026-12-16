@@ -33,7 +33,6 @@ final class DeviceCrashesViewModel {
     var selectedCrash: NRFCloudCrash?
     
     @ObservationIgnored private var didRequestOnFirstConnection = false
-    @ObservationIgnored private var didLogCloudDeviceConnection = false
     @ObservationIgnored private var pending: Request?
     @ObservationIgnored private var worker: Task<Void, Never>?
     @ObservationIgnored private var lastStart: ContinuousClock.Instant?
@@ -55,7 +54,6 @@ final class DeviceCrashesViewModel {
         cloudDevice = cloud.cloudDevice(matching: identifiers)
         if let cloudDevice {
             lookupFinished = true
-            logCloudDeviceConnection()
             if cloud.crashStates[cloudDevice.id] != nil {
                 log.info("Reconnected. Crashes for \(cloudDevice.id) are already loaded.")
                 return
@@ -115,16 +113,9 @@ final class DeviceCrashesViewModel {
         cloudDevice = cloud.cloudDevice(matching: request.identifiers)
         lookupFinished = true
         guard let cloudDevice else { return }
-        logCloudDeviceConnection()
         async let crashes: Void = cloud.loadCrashes(for: cloudDevice)
         async let reboots: Void = loadRebootsIfShown(for: cloudDevice, cloud: cloud)
         _ = await (crashes, reboots)
-    }
-    
-    private func logCloudDeviceConnection() {
-        guard !didLogCloudDeviceConnection else { return }
-        didLogCloudDeviceConnection = true
-        NordicAnalytics.logEvent(CloudDeviceConnectedEvent())
     }
     
     private func loadRebootsIfShown(for device: NRFCloudDevice, cloud: NRFCloudViewModel) async {

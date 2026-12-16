@@ -160,6 +160,10 @@ struct DeviceScreen: View {
                 ota.autoCheck(peripheral: deviceViewModel.id)
             }
         }
+        .onChange(of: crashes.cloudDevice?.id) { _, id in
+            guard id != nil else { return }
+            deviceViewModel.logCloudDeviceConnection()
+        }
         .onChange(of: deviceViewModel.observabilityViewModel?.largeUploadsCompleted) { _, completed in
             guard let completed, completed > 0 else { return }
             log.info("Large Observability upload completed. Reloading crashes.")
