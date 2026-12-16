@@ -72,6 +72,8 @@ struct SidebarView: View {
                 } label: {
                     TileLabel(title: "About nRF Toolbox", systemImage: "app.gift.fill", tint: .nordicLake)
                         .foregroundStyle(.primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 
