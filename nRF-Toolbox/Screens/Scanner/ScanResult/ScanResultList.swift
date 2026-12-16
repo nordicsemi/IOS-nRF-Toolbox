@@ -17,7 +17,7 @@ struct ScanResultList: View {
     
     @Environment(ConnectedDevicesViewModel.self) private var viewModel: ConnectedDevicesViewModel
     @Environment(RootNavigationViewModel.self) private var rootViewModel: RootNavigationViewModel
-    @Environment(NRFCloudViewModel.self) private var cloud: NRFCloudViewModel
+    // @Environment(NRFCloudViewModel.self) private var cloud: NRFCloudViewModel
     @Environment(\.dismiss) var dismiss
 
     private let log = NordicLog(category: "ScanResultList", subsystem: "com.nordicsemi.nrf-toolbox")
@@ -25,8 +25,9 @@ struct ScanResultList: View {
     // MARK: view
 
     var body: some View {
-        let groups = cloud.group(viewModel.devices)
-        let ordered = groups.inRange + groups.other
+        // let groups = cloud.group(viewModel.devices)
+        // let ordered = groups.inRange + groups.other
+        let ordered = viewModel.devices
         List {
             Group {
             Section {
@@ -34,62 +35,63 @@ struct ScanResultList: View {
             }
             .listSectionSpacing(.compact)
             
-            if cloud.isConfigured {
-                Section {
-                    TileLabel(title: "\(groups.inRangeCloudCount) of \(cloud.devices.count) nRF Cloud devices in range",
-                              systemImage: "cloud.fill", tint: .nordicLake)
+            // if cloud.isConfigured {
+                // Section {
+                    // TileLabel(title: "\(groups.inRangeCloudCount) of \(cloud.devices.count) nRF Cloud devices in range",
+                              // systemImage: "cloud.fill", tint: .nordicLake)
                     
-                    if let errorMessage = cloud.errorMessage {
-                        Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(Color.nordicRed)
-                    }
-                }
-            }
+                    // if let errorMessage = cloud.errorMessage {
+                        // Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                            // .foregroundStyle(Color.nordicRed)
+                    // }
+                // }
+            // }
             
-            if !groups.inRange.isEmpty {
-                Section("nRF Cloud - online devices") {
-                    ForEach(groups.inRange) { device in
-                        deviceRow(device, index: ordered.firstIndex(where: { $0.id == device.id }) ?? 0)
-                    }
-                }
-            }
+            // if !groups.inRange.isEmpty {
+                // Section("nRF Cloud - online devices") {
+                    // ForEach(groups.inRange) { device in
+                        // deviceRow(device, index: ordered.firstIndex(where: { $0.id == device.id }) ?? 0)
+                    // }
+                // }
+            // }
             
             Section {
-                ForEach(groups.other) { device in
+                // ForEach(groups.other) { device in
+                ForEach(ordered) { device in
                     deviceRow(device, index: ordered.firstIndex(where: { $0.id == device.id }) ?? 0)
                 }
 
-            } header: {
-                if cloud.isConfigured {
-                    Text("Other Devices")
-                }
+            // } header: {
+                // if cloud.isConfigured {
+                    // Text("Other Devices")
+                // }
             } footer: {
                 Label("Tap a device to connect", systemImage: "hand.tap.fill")
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, 4)
             }
             
-            if !groups.offline.isEmpty {
-                Section("nRF Cloud - offline devices") {
-                    ForEach(groups.offline) { device in
-                        HStack(spacing: 14) {
-                            GlyphTile(appearance: ServiceAppearance(symbol: "icloud.slash.fill", color: .nordicMiddleGrey), size: 44)
+            // if !groups.offline.isEmpty {
+                // Section("nRF Cloud - offline devices") {
+                    // ForEach(groups.offline) { device in
+                        // HStack(spacing: 14) {
+                            // GlyphTile(appearance: ServiceAppearance(symbol: "icloud.slash.fill", color: .nordicMiddleGrey), size: 44)
                             
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(device.displayName)
+                            // VStack(alignment: .leading, spacing: 2) {
+                                // Text(device.displayName)
                                 
-                                if device.displayName != device.id {
-                                    Text(device.id)
-                                        .font(.caption)
-                                        .foregroundStyle(.tertiary)
-                                }
-                            }
-                        }
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, 4)
-                    }
-                }
-            }
+                                // if device.displayName != device.id {
+                                    // Text(device.id)
+                                        // .font(.caption)
+                                        // .foregroundStyle(.tertiary)
+                                // }
+                            // }
+                        // }
+                        // .foregroundStyle(.secondary)
+                        // .padding(.vertical, 4)
+                    // }
+                // }
+            // }
             }
             .glassRows()
         }

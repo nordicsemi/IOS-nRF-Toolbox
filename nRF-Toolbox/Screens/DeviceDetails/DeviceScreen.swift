@@ -20,11 +20,11 @@ struct DeviceScreen: View {
     @Environment(DeviceDetailsViewModel.self) private var deviceViewModel: DeviceDetailsViewModel
     @Environment(RootNavigationViewModel.self) var navigationViewModel: RootNavigationViewModel
     @Environment(ConnectedDevicesViewModel.self) private var connectedDevicesViewModel: ConnectedDevicesViewModel
-    @Environment(NRFCloudViewModel.self) private var cloudViewModel: NRFCloudViewModel
+    // @Environment(NRFCloudViewModel.self) private var cloudViewModel: NRFCloudViewModel
     
     // MARK: Properties
     
-    @State private var crashes = DeviceCrashesViewModel()
+    // @State private var crashes = DeviceCrashesViewModel()
     @State private var ota = DeviceOTAViewModel()
     
     private let log = NordicLog(category: "DeviceScreen", subsystem: "com.nordicsemi.nrf-toolbox")
@@ -33,7 +33,7 @@ struct DeviceScreen: View {
 
     var body: some View {
         @Bindable var deviceViewModel = deviceViewModel
-        @Bindable var crashes = crashes
+        // @Bindable var crashes = crashes
         List {
             Group {
             Section {
@@ -149,35 +149,35 @@ struct DeviceScreen: View {
         .sensoryFeedback(.success, trigger: deviceViewModel.isInitialized) { _, new in new }
         .task(id: crashLoadTrigger) {
             guard crashLoadTrigger.isConnected else { return }
-            if deviceViewModel.supportsSMP {
-                await crashes.resolveMemfaultIdentity(peripheral: deviceViewModel.id)
-                if let serial = crashes.memfaultIdentity?.deviceSerialNumber {
-                    cloudViewModel.remember(serial: serial, for: deviceViewModel.id)
-                }
-            }
-            crashes.deviceConnected(identifiers: crashIdentifiers, cloud: cloudViewModel)
+            // if deviceViewModel.supportsSMP {
+                // await crashes.resolveMemfaultIdentity(peripheral: deviceViewModel.id)
+                // if let serial = crashes.memfaultIdentity?.deviceSerialNumber {
+                    // cloudViewModel.remember(serial: serial, for: deviceViewModel.id)
+                // }
+            // }
+            // crashes.deviceConnected(identifiers: crashIdentifiers, cloud: cloudViewModel)
             if deviceViewModel.supportsSMP {
                 ota.autoCheck(peripheral: deviceViewModel.id)
             }
         }
-        .onChange(of: crashes.cloudDevice?.id) { _, id in
-            guard id != nil else { return }
-            deviceViewModel.logCloudDeviceConnection()
-        }
-        .onChange(of: deviceViewModel.observabilityViewModel?.largeUploadsCompleted) { _, completed in
-            guard let completed, completed > 0 else { return }
-            log.info("Large Observability upload completed. Reloading crashes.")
-            crashes.request(identifiers: crashIdentifiers, cloud: cloudViewModel, reason: "large upload completed")
-        }
-        .navigationDestination(isPresented: $crashes.showsAllCrashes) {
-            CrashListScreen(viewModel: crashes)
-        }
-        .sheet(item: $crashes.selectedCrash) { crash in
-            NavigationStack {
-                CrashDetailScreen(crash: crash)
-            }
-            .oceanSheet()
-        }
+        // .onChange(of: crashes.cloudDevice?.id) { _, id in
+            // guard id != nil else { return }
+            // deviceViewModel.logCloudDeviceConnection()
+        // }
+        // .onChange(of: deviceViewModel.observabilityViewModel?.largeUploadsCompleted) { _, completed in
+            // guard let completed, completed > 0 else { return }
+            // log.info("Large Observability upload completed. Reloading crashes.")
+            // crashes.request(identifiers: crashIdentifiers, cloud: cloudViewModel, reason: "large upload completed")
+        // }
+        // .navigationDestination(isPresented: $crashes.showsAllCrashes) {
+            // CrashListScreen(viewModel: crashes)
+        // }
+        // .sheet(item: $crashes.selectedCrash) { crash in
+            // NavigationStack {
+                // CrashDetailScreen(crash: crash)
+            // }
+            // .oceanSheet()
+        // }
         .sheet(isPresented: $deviceViewModel.showDeviceSheet) {
             NavigationStack {
                 InspectorScreen(deviceViewModel.device)
@@ -201,15 +201,15 @@ struct DeviceScreen: View {
                 OTASection(viewModel: ota, peripheral: deviceViewModel.id, isConnected: crashLoadTrigger.isConnected)
             }
             
-            CrashesSection(viewModel: crashes, onRefresh: {
-                crashes.request(identifiers: crashIdentifiers, cloud: cloudViewModel, reason: "manual refresh", reloadsDevices: true)
-            })
+            // CrashesSection(viewModel: crashes, onRefresh: {
+                // crashes.request(identifiers: crashIdentifiers, cloud: cloudViewModel, reason: "manual refresh", reloadsDevices: true)
+            // })
         }
     }
     
-    private var crashIdentifiers: [String?] {
-        [crashes.memfaultIdentity?.deviceSerialNumber] + baseIdentifiers
-    }
+    // private var crashIdentifiers: [String?] {
+        // [crashes.memfaultIdentity?.deviceSerialNumber] + baseIdentifiers
+    // }
     
     private var baseIdentifiers: [String?] {
         [deviceViewModel.deviceInfo?.serialNumber, deviceViewModel.device.name]

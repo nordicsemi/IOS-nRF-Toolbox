@@ -18,15 +18,15 @@ struct SidebarView: View {
     
     @Environment(RootNavigationViewModel.self) var rootViewModel: RootNavigationViewModel
     @Environment(ConnectedDevicesViewModel.self) var viewModel: ConnectedDevicesViewModel
-    @Environment(NordicAccountViewModel.self) var account: NordicAccountViewModel
-    @Environment(NRFCloudViewModel.self) var cloud: NRFCloudViewModel
+    // @Environment(NordicAccountViewModel.self) var account: NordicAccountViewModel
+    // @Environment(NRFCloudViewModel.self) var cloud: NRFCloudViewModel
     
     @Environment(\.isSplashShowing) private var isSplashShowing
     
     @State private var showFirebasePermissionDialog = false
     @State private var didCheckFirebasePermission = false
     @State private var showFirebaseSettingsDialog = false
-    @State private var showCloudProjectSheet = false
+    // @State private var showCloudProjectSheet = false
     
     // MARK: view
     
@@ -64,7 +64,7 @@ struct SidebarView: View {
                 }
             }
             
-            NRFCloudSection(showProjectSheet: $showCloudProjectSheet)
+            // NRFCloudSection(showProjectSheet: $showCloudProjectSheet)
             
             Section {
                 Button {
@@ -113,25 +113,25 @@ struct SidebarView: View {
                 NordicAnalytics.logEvent(LinkOpenEvent(link: .logger))
             }
         }
-        .alert("Sign in failed", isPresented: Binding(
-            get: { account.errorMessage != nil },
-            set: { if !$0 { account.errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(account.errorMessage ?? "")
-        }
-        .onChange(of: account.isSigningIn) { wasSigningIn, isSigningIn in
-            if wasSigningIn, !isSigningIn, account.isSignedIn, cloud.selection == nil {
-                showCloudProjectSheet = true
-            }
-        }
-        .sheet(isPresented: $showCloudProjectSheet) {
-            NavigationStack {
-                NRFCloudProjectSheet()
-            }
-            .oceanSheet()
-        }
+        // .alert("Sign in failed", isPresented: Binding(
+            // get: { account.errorMessage != nil },
+            // set: { if !$0 { account.errorMessage = nil } }
+        // )) {
+            // Button("OK", role: .cancel) {}
+        // } message: {
+            // Text(account.errorMessage ?? "")
+        // }
+        // .onChange(of: account.isSigningIn) { wasSigningIn, isSigningIn in
+            // if wasSigningIn, !isSigningIn, account.isSignedIn, cloud.selection == nil {
+                // showCloudProjectSheet = true
+            // }
+        // }
+        // .sheet(isPresented: $showCloudProjectSheet) {
+            // NavigationStack {
+                // NRFCloudProjectSheet()
+            // }
+            // .oceanSheet()
+        // }
         .task(id: isSplashShowing) {
             guard !isSplashShowing, !didCheckFirebasePermission else { return }
             didCheckFirebasePermission = true

@@ -24,14 +24,14 @@ struct nRF_ToolboxApp: App {
     )
     
     @State var viewModel = AppViewModel()
-    @State var accountViewModel: NordicAccountViewModel
-    @State var cloudViewModel: NRFCloudViewModel
+    // @State var accountViewModel: NordicAccountViewModel
+    // @State var cloudViewModel: NRFCloudViewModel
     @State var connectedDevicesViewModel: ConnectedDevicesViewModel = ConnectedDevicesViewModel(centralManager: centralManager, restoredPeripherals: centralDelegate.restoredPeripheralsSubject)
     
     init() {
-        let identity = NordicIdentityRepository()
-        _accountViewModel = State(initialValue: NordicAccountViewModel(identity: identity))
-        _cloudViewModel = State(initialValue: NRFCloudViewModel(identity: identity))
+        // let identity = NordicIdentityRepository()
+        // _accountViewModel = State(initialValue: NordicAccountViewModel(identity: identity))
+        // _cloudViewModel = State(initialValue: NRFCloudViewModel(identity: identity))
         BluetoothEmulation.shared.simulateState()
         BluetoothEmulation.shared.simulatePeripherals()
     }
@@ -42,14 +42,14 @@ struct nRF_ToolboxApp: App {
         WindowGroup {
             SplashContainer(preload: {
                 async let shader: Void = Iridescence.precompile()
-                await accountViewModel.restoreSession()
-                await cloudViewModel.start()
+                // await accountViewModel.restoreSession()
+                // await cloudViewModel.start()
                 await shader
             }) {
                 RootNavigationView()
                     .environment(viewModel)
-                    .environment(accountViewModel)
-                    .environment(cloudViewModel)
+                    // .environment(accountViewModel)
+                    // .environment(cloudViewModel)
                     .environment(connectedDevicesViewModel)
             }
         }

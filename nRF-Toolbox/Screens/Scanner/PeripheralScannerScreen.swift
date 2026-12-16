@@ -16,7 +16,7 @@ struct PeripheralScannerScreen: View {
     // MARK: Properties
     
     @Environment(ConnectedDevicesViewModel.self) private var viewModel: ConnectedDevicesViewModel
-    @Environment(NRFCloudViewModel.self) private var cloud: NRFCloudViewModel
+    // @Environment(NRFCloudViewModel.self) private var cloud: NRFCloudViewModel
     
     // MARK: view
     
@@ -26,7 +26,8 @@ struct PeripheralScannerScreen: View {
             case .disabled:
                 StateViews.Disabled()
             case .scanning:
-                if viewModel.devices.isEmpty && cloud.devices.isEmpty {
+                // if viewModel.devices.isEmpty && cloud.devices.isEmpty {
+                if viewModel.devices.isEmpty {
                     StateViews.EmptyResults()
                 } else {
                     ScanResultList()
@@ -43,13 +44,13 @@ struct PeripheralScannerScreen: View {
         .oceanNavigationTitle("Scanner", systemImage: "dot.radiowaves.left.and.right")
         .refreshable {
             viewModel.refresh()
-            await cloud.refresh()
+            // await cloud.refresh()
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     viewModel.refresh()
-                    Task { await cloud.refresh() }
+                    // Task { await cloud.refresh() }
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
