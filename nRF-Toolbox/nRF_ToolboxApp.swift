@@ -41,7 +41,7 @@ struct nRF_ToolboxApp: App {
     var body: some Scene {
         WindowGroup {
             SplashContainer(preload: {
-                await accountViewModel.signIn()
+                await accountViewModel.restoreSession()
                 await cloudViewModel.start()
             }) {
                 RootNavigationView()

@@ -38,6 +38,14 @@ final class NordicAccountViewModel {
         }
     }
 
+    func restoreSession() async {
+        do {
+            _ = try await repository.restoreIdentity()
+        } catch {
+            log.error("Restoring session failed: \(error.localizedDescription)")
+        }
+    }
+
     func signOut() {
         repository.signOut()
     }

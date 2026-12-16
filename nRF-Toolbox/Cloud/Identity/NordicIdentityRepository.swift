@@ -37,6 +37,10 @@ final class NordicIdentityRepository {
         return try await signIn()
     }
 
+    func restoreIdentity() async throws -> NordicIdentity? {
+        try await restore()
+    }
+
     func signOut() {
         identity = nil
         keychain.deleteRefreshToken()
