@@ -78,7 +78,7 @@ struct UARTMessagesList: View {
                     .ignoresSafeArea(edges: .bottom)
             }
         }
-        .background(OceanBackground())
+        .background(OceanBackground(showsTraces: false))
         .navigationTitle("UART Messages")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

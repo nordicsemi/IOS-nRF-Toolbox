@@ -12,8 +12,6 @@ import iOS_Common_Libraries
 extension TemperatureMeasurement : BeautifulLogFormat {
     
     public func getLogString() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
         
         var lines = [String]()
         lines.append("Temperature: \(temperature)")
@@ -32,8 +30,7 @@ extension TemperatureMeasurement : BeautifulLogFormat {
 extension HeartRateValue: BeautifulLogFormat {
     
     func getLogString() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
+        let f = LogDateFormatter.shared
         
         var lines = [String]()
         lines.append("Heart rate: \(measurement.heartRateValue)")
@@ -92,8 +89,7 @@ extension RSCSMeasurement : BeautifulLogFormat {
 extension BloodPressureMeasurement : BeautifulLogFormat {
     
     func getLogString() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
+        let f = LogDateFormatter.shared
         
         var lines = [String]()
         lines.append("Systolic pressure: \(systolicPressure)")
@@ -120,8 +116,7 @@ extension BloodPressureMeasurement : BeautifulLogFormat {
 extension GlucoseMeasurement : BeautifulLogFormat {
     
     func getLogString() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
+        let f = LogDateFormatter.shared
         
         var lines = [String]()
         lines.append("Sequence number: \(sequenceNumber)")
@@ -145,8 +140,7 @@ extension GlucoseMeasurement : BeautifulLogFormat {
 extension CGMSMeasurement : BeautifulLogFormat {
     
     func getLogString() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
+        let f = LogDateFormatter.shared
         
         var lines = [String]()
         lines.append("Measurement: \(measurement)")
@@ -178,4 +172,13 @@ extension CGMSMeasurement : BeautifulLogFormat {
         
         return lines.joined(separator: "\n")
     }
+}
+
+enum LogDateFormatter {
+    
+    static let shared: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
+        return f
+    }()
 }

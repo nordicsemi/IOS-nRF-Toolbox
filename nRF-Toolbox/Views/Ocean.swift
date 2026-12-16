@@ -111,11 +111,16 @@ struct GlassRowBackground: View {
 struct OceanScreenModifier: ViewModifier {
 
     var glow: Color = .nordicBlue
+    var showsBackground = true
 
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
-            .background(OceanBackground(glow: glow))
+            .background {
+                if showsBackground {
+                    OceanBackground(glow: glow)
+                }
+            }
             .listRowBackground(GlassRowBackground())
             .listRowSeparatorTint(Color.glassStroke)
             .listSectionSeparatorTint(Color.glassStroke)
@@ -127,6 +132,10 @@ extension View {
 
     func oceanScreen(glow: Color = .nordicBlue) -> some View {
         modifier(OceanScreenModifier(glow: glow))
+    }
+
+    func oceanListStyle() -> some View {
+        modifier(OceanScreenModifier(showsBackground: false))
     }
 
     func oceanSheet() -> some View {

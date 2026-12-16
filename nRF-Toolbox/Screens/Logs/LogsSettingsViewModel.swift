@@ -54,7 +54,7 @@ class LogsSettingsViewModel {
     }
     
     private let container: ModelContainer
-    private let readDataSource: LogsReadDataSource
+    private let readDataSource: Task<LogsReadDataSource, Never>
 
     private let itemsPerPage: Int = 100
     private var canLoadOlder: Bool = true
@@ -68,7 +68,7 @@ class LogsSettingsViewModel {
     init(container: ModelContainer) {
         log.debug("\(type(of: self)).\(#function)")
         self.container = container
-        self.readDataSource = LogsReadDataSource(modelContainer: container)
+        self.readDataSource = Task.detached(priority: .userInitiated) { LogsReadDataSource(modelContainer: container) }
         setupObservers()
         fetchLogsCount()
         reload()
@@ -114,7 +114,7 @@ class LogsSettingsViewModel {
         activeLoadTask = Task.detached(priority: .userInitiated) { [weak self] in
             guard let self = self else { return }
 
-            let records = try? await self.readDataSource.fetch(
+            let records = try? await self.readDataSource.value.fetch(
                 searchText: currentSearch,
                 logLevel: currentLevel,
                 limit: limit
@@ -144,13 +144,13 @@ class LogsSettingsViewModel {
 
             let newRecords: [LogItemDomain]?
             if let knownNewestTimestamp {
-                newRecords = try? await self.readDataSource.fetch(
+                newRecords = try? await self.readDataSource.value.fetch(
                     searchText: currentSearch,
                     logLevel: currentLevel,
                     newerThan: knownNewestTimestamp
                 )
             } else {
-                let records = try? await self.readDataSource.fetch(
+                let records = try? await self.readDataSource.value.fetch(
                     searchText: currentSearch,
                     logLevel: currentLevel,
                     limit: limit
@@ -187,7 +187,7 @@ class LogsSettingsViewModel {
         activeLoadTask = Task.detached(priority: .userInitiated) { [weak self] in
             guard let self = self else { return }
 
-            let olderRecords = try? await self.readDataSource.fetch(
+            let olderRecords = try? await self.readDataSource.value.fetch(
                 searchText: currentSearch,
                 logLevel: currentLevel,
                 offset: offset,
@@ -242,7 +242,7 @@ class LogsSettingsViewModel {
     private nonisolated func fetchLogsCount() {
         Task.detached { [weak self] in
             guard let self = self else { return }
-            let count = try? await self.readDataSource.fetchCount()
+            let count = try? await self.readDataSource.value.fetchCount()
             let meta = count != nil ? LogsMeta(size: Double(count!)) : nil
             
             await MainActor.run {

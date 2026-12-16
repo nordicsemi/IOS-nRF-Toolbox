@@ -21,7 +21,10 @@ struct SidebarView: View {
     @Environment(NordicAccountViewModel.self) var account: NordicAccountViewModel
     @Environment(NRFCloudViewModel.self) var cloud: NRFCloudViewModel
     
-    @State private var showFirebasePermissionDialog = NordicAnalytics.needsPermission()
+    @Environment(\.isSplashShowing) private var isSplashShowing
+    
+    @State private var showFirebasePermissionDialog = false
+    @State private var didCheckFirebasePermission = false
     @State private var showFirebaseSettingsDialog = false
     @State private var showCloudProjectSheet = false
     
@@ -126,6 +129,11 @@ struct SidebarView: View {
                 NRFCloudProjectSheet()
             }
             .oceanSheet()
+        }
+        .task(id: isSplashShowing) {
+            guard !isSplashShowing, !didCheckFirebasePermission else { return }
+            didCheckFirebasePermission = true
+            showFirebasePermissionDialog = NordicAnalytics.needsPermission()
         }
         .sheet(isPresented: $showFirebasePermissionDialog) {
             NavigationStack {

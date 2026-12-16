@@ -233,7 +233,7 @@ private struct BeatingHeart: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion || bpm <= 0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion || bpm <= 0)) { timeline in
             let beat = beatScale(at: timeline.date.timeIntervalSinceReferenceDate)
             ZStack {
                 Circle()

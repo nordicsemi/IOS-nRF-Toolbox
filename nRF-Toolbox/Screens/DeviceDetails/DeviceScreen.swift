@@ -236,10 +236,7 @@ struct DeviceScreen: View {
 
     private var connectionProgress: some View {
         Section {
-            ProgressView()
-                .progressViewStyle(.circular)
-                .centered()
-                .id(UUID()) // This fix issue with loader not being displayed when appears for the second time.
+            RestartingSpinner()
                 .logAppearance("Connection progress", log)
         }
     }
@@ -248,10 +245,7 @@ struct DeviceScreen: View {
     
     private func progressSection(_ name: String) -> some View {
         Section {
-            ProgressView()
-                .progressViewStyle(.circular)
-                .centered()
-                .id(UUID()) // This fix issue with loader not being displayed when appears for the second time.
+            RestartingSpinner()
                 .logAppearance(name, log)
         }
     }
@@ -294,5 +288,20 @@ private extension View {
         onAppear {
             log.debug("\(name) displayed.")
         }
+    }
+}
+
+private struct RestartingSpinner: View {
+    
+    @State private var token = UUID()
+    
+    var body: some View {
+        ZStack {
+            ProgressView()
+                .progressViewStyle(.circular)
+                .id(token)
+        }
+        .centered()
+        .onAppear { token = UUID() }
     }
 }

@@ -44,6 +44,15 @@ public struct IridescenceView<Content: View>: View {
     }
 }
 
+enum Iridescence {
+    
+    static func precompile() async {
+        _ = try? await ShaderLibrary.bundle(.main)
+            .iridescence(.float2(1, 1), .float(0))
+            .compile(as: .colorEffect)
+    }
+}
+
 // MARK: - ViewModifier
 
 @available(iOS 17.0, macCatalyst 17.0, macOS 14.0, *)

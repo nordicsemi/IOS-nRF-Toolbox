@@ -106,7 +106,7 @@ struct StateViews {
                 .glassRows()
             }
             .listStyle(.insetGrouped)
-            .oceanScreen()
+            .oceanListStyle()
         }
     }
 }

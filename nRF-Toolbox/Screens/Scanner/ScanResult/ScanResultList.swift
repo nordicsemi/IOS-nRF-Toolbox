@@ -94,7 +94,7 @@ struct ScanResultList: View {
             .glassRows()
         }
         .listStyle(.insetGrouped)
-        .oceanScreen()
+        .oceanListStyle()
         .animation(.snappy, value: viewModel.devices.map(\.id))
         .sensoryFeedback(.success, trigger: viewModel.connectedDevices.count) { old, new in new > old }
     }

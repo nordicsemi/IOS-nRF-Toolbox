@@ -41,8 +41,10 @@ struct nRF_ToolboxApp: App {
     var body: some Scene {
         WindowGroup {
             SplashContainer(preload: {
+                async let shader: Void = Iridescence.precompile()
                 await accountViewModel.restoreSession()
                 await cloudViewModel.start()
+                await shader
             }) {
                 RootNavigationView()
                     .environment(viewModel)

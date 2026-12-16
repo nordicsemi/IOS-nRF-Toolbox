@@ -68,6 +68,7 @@ struct SplashContainer<Content: View>: View {
     var body: some View {
         ZStack {
             content()
+                .environment(\.isSplashShowing, isSplashShowing)
             
             if isSplashShowing {
                 SplashView()
@@ -84,4 +85,8 @@ struct SplashContainer<Content: View>: View {
             }
         }
     }
+}
+
+extension EnvironmentValues {
+    @Entry var isSplashShowing = false
 }

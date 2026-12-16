@@ -23,8 +23,8 @@ final class AppViewModel {
 
     var logsSettings = LogsSettings()
     
-    private let readDataSource: LogsReadDataSource
-    private let writeDataSource: LogsWriteDataSource
+    private let readDataSource: Task<LogsReadDataSource, Never>
+    private let writeDataSource: Task<LogsWriteDataSource, Never>
     private var logCounter = 0
     private var clearTask: Task<(), Error>? = nil
  
@@ -40,8 +40,9 @@ final class AppViewModel {
     }()
     
     init() {
-        self.readDataSource = LogsReadDataSource(modelContainer: contextManager.container!)
-        self.writeDataSource = LogsWriteDataSource(modelContainer: contextManager.container!)
+        let container = contextManager.container!
+        self.readDataSource = Task.detached(priority: .utility) { LogsReadDataSource(modelContainer: container) }
+        self.writeDataSource = Task.detached(priority: .utility) { LogsWriteDataSource(modelContainer: container) }
        
         observeLogs()
         observeLogsInsertion()
@@ -83,18 +84,18 @@ final class AppViewModel {
         }
         let writeDataSource = self.writeDataSource
         Task.detached(priority: .utility) {
-            try await writeDataSource.insert(items)
+            try await writeDataSource.value.insert(items)
         }
     }
 
     func clearLogs() {
         guard clearTask == nil else { return }
         parentPublisher.send(createNewPublisher(ReplaySubject<LogItemDomain, Never>(bufferSize: AppViewModel.bufferSize)))
-        let cleanDataSource = LogsWriteDataSource(modelContainer: self.contextManager.container!)
+        let cleanDataSource = writeDataSource
         clearTask = Task.detached(priority: .userInitiated) {
             do {
                 self.log.debug("Deleting all logs.")
-                try await cleanDataSource.deleteAll()
+                try await cleanDataSource.value.deleteAll()
                 self.log.info("Successfully deleted logs.")
             } catch let error {
                 self.log.error("Deleting logs failed: \(error.localizedDescription)")
@@ -107,7 +108,7 @@ final class AppViewModel {
     
     private func refreshLogsCount() {
         Task.detached { [weak self] in
-            let result = (try? await self?.readDataSource.fetchCount()) ?? 0
+            let result = (try? await self?.readDataSource.value.fetchCount()) ?? 0
             
             await MainActor.run { [weak self] in
                 guard let self else { return }

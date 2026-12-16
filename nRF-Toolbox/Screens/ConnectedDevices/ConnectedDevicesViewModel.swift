@@ -503,16 +503,19 @@ extension ConnectedDevicesViewModel {
                         services: result.advertisementData.serviceUUIDs?.compactMap { $0.uuidString } ?? []
                     )
                 }
+                .collect(.byTime(DispatchQueue.main, .milliseconds(200)))
                 .sink { completion in
                     if case .failure(let error) = completion {
                         self.unexpectedDisconnectionMessage = error.localizedDescription
                     }
-                } receiveValue: { result in
-                    if let i = self.devices.firstIndex(where: \.id, equals: result.id) {
-                        let existingDevice = self.devices[i]
-                        self.devices[i] = existingDevice.extend(using: result)
-                    } else {
-                        self.devices.append(result)
+                } receiveValue: { results in
+                    for result in results {
+                        if let i = self.devices.firstIndex(where: \.id, equals: result.id) {
+                            let existingDevice = self.devices[i]
+                            self.devices[i] = existingDevice.extend(using: result)
+                        } else {
+                            self.devices.append(result)
+                        }
                     }
                 }
                 .store(in: &scannerCancellables)

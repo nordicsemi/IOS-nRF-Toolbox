@@ -58,28 +58,30 @@ struct SonarView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(paused: !isActive || reduceMotion)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
-            ZStack {
-                ForEach(0..<4, id: \.self) { i in
-                    Circle()
-                        .stroke(Color.glassStroke, style: StrokeStyle(lineWidth: 0.75, dash: i % 2 == 0 ? [] : [2, 4]))
-                        .scaleEffect(0.4 + Double(i) * 0.2)
-                }
-                AngularGradient(colors: [Color.nordicGlow.opacity(0.45), .clear, .clear, .clear], center: .center)
-                    .clipShape(Circle())
-                    .rotationEffect(.degrees((t * 90).truncatingRemainder(dividingBy: 360)))
-                    .opacity(reduceMotion ? 0 : 1)
-                ForEach(0..<3, id: \.self) { i in
-                    let progress = ((t / 2.4) + Double(i) / 3).truncatingRemainder(dividingBy: 1)
-                    Circle()
-                        .stroke(Color.nordicGlow.opacity(0.6 * (1 - progress)), lineWidth: 1.5)
-                        .scaleEffect(0.32 + progress * 0.68)
-                }
-                ChipGlyph(image: Image(systemName: symbol), tint: tint, size: 54, scale: 0.5)
-                    .shadow(color: tint.opacity(0.6), radius: 14)
-                    .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isActive && !reduceMotion)
+        ZStack {
+            ForEach(0..<4, id: \.self) { i in
+                Circle()
+                    .stroke(Color.glassStroke, style: StrokeStyle(lineWidth: 0.75, dash: i % 2 == 0 ? [] : [2, 4]))
+                    .scaleEffect(0.4 + Double(i) * 0.2)
             }
+            TimelineView(.animation(minimumInterval: 1 / 60, paused: !isActive || reduceMotion)) { timeline in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                ZStack {
+                    AngularGradient(colors: [Color.nordicGlow.opacity(0.45), .clear, .clear, .clear], center: .center)
+                        .clipShape(Circle())
+                        .rotationEffect(.degrees((t * 90).truncatingRemainder(dividingBy: 360)))
+                        .opacity(reduceMotion ? 0 : 1)
+                    ForEach(0..<3, id: \.self) { i in
+                        let progress = ((t / 2.4) + Double(i) / 3).truncatingRemainder(dividingBy: 1)
+                        Circle()
+                            .stroke(Color.nordicGlow.opacity(0.6 * (1 - progress)), lineWidth: 1.5)
+                            .scaleEffect(0.32 + progress * 0.68)
+                    }
+                }
+            }
+            ChipGlyph(image: Image(systemName: symbol), tint: tint, size: 54, scale: 0.5)
+                .shadow(color: tint.opacity(0.6), radius: 14)
+                .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isActive && !reduceMotion)
         }
         .accessibilityHidden(true)
     }
@@ -142,14 +144,12 @@ struct PulseDot: View {
             .background {
                 Circle()
                     .fill(tint.opacity(0.5))
-                    .scaleEffect(animate && isActive ? 2.4 : 1)
-                    .opacity(animate && isActive ? 0 : 0.8)
+                    .animation(animate && isActive ? .easeOut(duration: 1.4).repeatForever(autoreverses: false) : .default) {
+                        $0.scaleEffect(animate && isActive ? 2.4 : 1)
+                            .opacity(animate && isActive ? 0 : 0.8)
+                    }
             }
-            .onAppear {
-                withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
-                    animate = true
-                }
-            }
+            .onAppear { animate = true }
             .accessibilityHidden(true)
     }
 }
