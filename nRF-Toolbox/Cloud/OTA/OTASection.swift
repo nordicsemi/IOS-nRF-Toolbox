@@ -84,9 +84,9 @@ struct OTAContent: View {
                 cancelButton
             }
         case .idle:
-            checkButton(title: "Check for Updates", prominent: true)
+            checkButton(title: "Check for Updates", prominent: false)
         case .manualUpdate:
-            CloudPrimaryButton(title: "Check for Updates", systemImage: "arrow.clockwise", tint: .indigo) {
+            CloudSecondaryButton(title: "Check for Updates", systemImage: "arrow.clockwise", tint: .indigo) {
                 showsManualUpdateDialog = true
             }
             .disabled(!isConnected)
