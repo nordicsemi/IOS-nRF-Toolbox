@@ -13,6 +13,7 @@ import Foundation
 final class NordicIdentityRepository {
 
     private static let expirationMargin: TimeInterval = 60
+    private static let launchedBeforeKey = "nordicIdentity.launchedBefore"
 
     @ObservationIgnored private let service: NordicIdentityService
     @ObservationIgnored private let keychain = NordicIdentityKeychain()
@@ -20,6 +21,10 @@ final class NordicIdentityRepository {
 
     init(service: NordicIdentityService = NordicIdentityService()) {
         self.service = service
+        if !UserDefaults.standard.bool(forKey: Self.launchedBeforeKey) {
+            keychain.deleteRefreshToken()
+            UserDefaults.standard.set(true, forKey: Self.launchedBeforeKey)
+        }
     }
 
     var userName: String? { identity?.userName }
