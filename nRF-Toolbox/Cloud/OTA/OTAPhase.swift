@@ -21,7 +21,7 @@ enum OTAPhase: Hashable {
 
     init(_ state: DeviceOTAViewModel.State) {
         self = switch state {
-        case .idle: .idle
+        case .idle, .manualUpdate: .idle
         case .checking: .checking
         case .upToDate: .upToDate
         case .available: .available

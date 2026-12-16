@@ -43,6 +43,8 @@ struct OTAContent: View {
     let onInstall: (LatestReleaseInfo) -> Void
     let onCancel: () -> Void
 
+    @State private var showsManualUpdateDialog = false
+
     var body: some View {
         Section {
             FirmwareStatusCard(
@@ -74,6 +76,13 @@ struct OTAContent: View {
             }
         case .idle:
             checkButton(title: "Check for Updates", prominent: true)
+        case .manualUpdate:
+            CloudPrimaryButton(title: "Check for Updates", systemImage: "arrow.clockwise", tint: .indigo) {
+                showsManualUpdateDialog = true
+            }
+            .disabled(!isConnected)
+            // Attached to this row only. A modifier on the Section would be applied to every row of it.
+            .manualUpdateDialog(isPresented: $showsManualUpdateDialog)
         case .upToDate:
             updatedBanner
 

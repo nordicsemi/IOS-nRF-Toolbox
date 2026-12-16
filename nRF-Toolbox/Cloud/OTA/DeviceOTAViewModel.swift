@@ -19,6 +19,7 @@ final class DeviceOTAViewModel: NSObject {
         case idle
         case checking
         case upToDate
+        case manualUpdate
         case available(LatestReleaseInfo)
         case downloading(LatestReleaseInfo)
         case updating(step: String, progress: Double?)
@@ -95,9 +96,19 @@ final class DeviceOTAViewModel: NSObject {
     private func performCheck(peripheral identifier: UUID) async {
         let transport = McuMgrBleTransport(identifier)
         self.transport = transport
+        let deviceInfo: DeviceInfoToken
         do {
             log.info("Reading device info")
-            let deviceInfo = try await otaManager.getDeviceInfoToken(via: transport)
+            deviceInfo = try await otaManager.getDeviceInfoToken(via: transport)
+        } catch is CancellationError {
+            state = .idle
+            return
+        } catch {
+            log.error("Reading device info from Memfault Group failed: \(error.localizedDescription)")
+            await fallBackToImageList(transport: transport, error: error)
+            return
+        }
+        do {
             installedVersion = deviceInfo.currentVersion
             log.info("Installed firmware \(deviceInfo.currentVersion) (\(deviceInfo.softwareType), \(deviceInfo.hardwareVersion), serial \(deviceInfo.deviceSerialNumber))")
             let projectKey = try await otaManager.getProjectKey(via: transport)
@@ -113,6 +124,26 @@ final class DeviceOTAViewModel: NSObject {
             state = .idle
         } catch {
             log.error("Checking for update failed: \(error.localizedDescription)")
+            state = .failed(error.localizedDescription)
+        }
+    }
+
+    private func fallBackToImageList(transport: McuMgrBleTransport, error: Error) async {
+        do {
+            log.info("Reading image list")
+            let response = try await ImageManager(transport: transport).list()
+            try Task.checkCancellation()
+            guard let slot = response.images?.first(where: \.active) else {
+                state = .failed(error.localizedDescription)
+                return
+            }
+            installedVersion = slot.version
+            log.info("Installed firmware \(slot.version ?? "unknown") (image \(slot.image), slot \(slot.slot)). nRF Cloud OTA is not supported.")
+            state = .manualUpdate
+        } catch is CancellationError {
+            state = .idle
+        } catch {
+            log.error("Reading image list failed: \(error.localizedDescription)")
             state = .failed(error.localizedDescription)
         }
     }

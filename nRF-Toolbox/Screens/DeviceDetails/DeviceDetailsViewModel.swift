@@ -69,7 +69,7 @@ final class DeviceDetailsViewModel {
         if isManualReconnect && !isInitialized {
             return .disconnected
         }
-        return supportedServiceViewModels.isEmpty ? .discovering : .ready
+        return supportedServiceViewModels.isEmpty && !isInitialized ? .discovering : .ready
     }
 
     private static let disconnectionGracePeriod: Duration = .seconds(1)
