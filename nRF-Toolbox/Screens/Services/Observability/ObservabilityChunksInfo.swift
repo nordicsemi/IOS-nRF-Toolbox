@@ -64,13 +64,13 @@ struct ObservabilityChunksInfo {
     // MARK: pendingBytesString
 
     func pendingBytesString() -> String {
-        "\(pendingCount) chunk(s), \(Self.formatted(bytes: pendingBytes))"
+        "\(pendingCount) chunk(s)\n\(Self.formatted(bytes: pendingBytes))"
     }
 
     // MARK: uploadedBytesString
 
     func uploadedBytesString() -> String {
-        "\(uploadedCount) chunk(s), \(Self.formatted(bytes: uploadedBytes))"
+        "\(uploadedCount) chunk(s)\n\(Self.formatted(bytes: uploadedBytes))"
     }
 
     // MARK: Private

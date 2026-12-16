@@ -19,21 +19,28 @@ struct OTASection: View {
     var body: some View {
         OTAContent(
             state: viewModel.state,
+            settledState: viewModel.settledState,
             installedVersion: viewModel.installedVersion,
             updatedFromVersion: viewModel.updatedFromVersion,
             updatedToVersion: viewModel.updatedToVersion,
-            lastCheckedDate: viewModel.isBusy ? nil : viewModel.lastCheckedDate,
+            lastCheckedDate: showsLastCheckedDate ? viewModel.lastCheckedDate : nil,
             isConnected: isConnected,
             onCheck: { viewModel.checkForUpdate(peripheral: peripheral) },
             onInstall: { viewModel.install($0) },
             onCancel: { viewModel.cancel() }
         )
     }
+
+    private var showsLastCheckedDate: Bool {
+        if case .checking = viewModel.state { return true }
+        return !viewModel.isBusy
+    }
 }
 
 struct OTAContent: View {
 
     let state: DeviceOTAViewModel.State
+    var settledState: DeviceOTAViewModel.State = .idle
     let installedVersion: String?
     let updatedFromVersion: String?
     let updatedToVersion: String?
@@ -70,7 +77,9 @@ struct OTAContent: View {
     @ViewBuilder
     private var content: some View {
         switch state {
-        case .idle where isChecking, .checking, .verifying, .updating:
+        case .checking:
+            recheckingContent
+        case .idle where isChecking, .verifying, .updating:
             if case .updating = state {
                 cancelButton
             }
@@ -104,15 +113,31 @@ struct OTAContent: View {
         }
     }
 
-    private func checkButton(title: String, prominent: Bool) -> some View {
+    @ViewBuilder
+    private var recheckingContent: some View {
+        switch settledState {
+        case .upToDate:
+            updatedBanner
+
+            checkButton(title: "Check Again", prominent: false, isWorking: true)
+        case .failed(let message):
+            CloudErrorRow(message: message)
+
+            checkButton(title: "Try Again", prominent: true, isWorking: true)
+        default:
+            EmptyView()
+        }
+    }
+
+    private func checkButton(title: String, prominent: Bool, isWorking: Bool = false) -> some View {
         Group {
             if prominent {
-                CloudPrimaryButton(title: title, systemImage: "arrow.clockwise", tint: .indigo, action: onCheck)
+                CloudPrimaryButton(title: title, systemImage: "arrow.clockwise", tint: .indigo, isWorking: isWorking, action: onCheck)
             } else {
-                CloudSecondaryButton(title: title, systemImage: "arrow.clockwise", tint: .indigo, action: onCheck)
+                CloudSecondaryButton(title: title, systemImage: "arrow.clockwise", tint: .indigo, isWorking: isWorking, action: onCheck)
             }
         }
-        .disabled(!isConnected)
+        .disabled(!isConnected || isWorking)
     }
 
     private var cancelButton: some View {

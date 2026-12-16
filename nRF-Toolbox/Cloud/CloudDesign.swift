@@ -385,11 +385,19 @@ struct CloudSecondaryButton: View {
     let title: String
     let systemImage: String
     var tint: Color = .accentColor
+    var isWorking = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: systemImage)
+            if isWorking {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text(title)
+                }
+            } else {
+                Label(title, systemImage: systemImage)
+            }
         }
         .buttonStyle(GlassCapsuleButtonStyle(tint: tint == .accentColor ? .nordicGlow : tint))
         .listRowSeparator(.hidden)

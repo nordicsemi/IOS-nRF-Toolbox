@@ -31,7 +31,12 @@ final class DeviceOTAViewModel: NSObject {
     private static let firstVerificationDelay: Duration = .seconds(4)
     private static let retryVerificationDelay: Duration = .seconds(3)
 
-    private(set) var state: State = .idle
+    private(set) var state: State = .idle {
+        didSet {
+            if !isBusy { settledState = state }
+        }
+    }
+    private(set) var settledState: State = .idle
     private(set) var installedVersion: String?
     private(set) var updatedFromVersion: String?
     private(set) var updatedToVersion: String?
