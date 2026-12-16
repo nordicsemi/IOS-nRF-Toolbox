@@ -57,3 +57,17 @@ class UARTChangeConfigurationEvent : AnalyticsEvent {
         super.init(name: "UART_CHANGE_CONF", parameters: [:])
     }
 }
+
+class CloudSignInEvent : AnalyticsEvent {
+    
+    init() {
+        super.init(name: "CLOUD_SIGN_IN", parameters: [:])
+    }
+}
+
+class CloudDeviceConnectedEvent : AnalyticsEvent {
+    
+    init() {
+        super.init(name: "CLOUD_DEVICE_CONNECTED", parameters: [:])
+    }
+}

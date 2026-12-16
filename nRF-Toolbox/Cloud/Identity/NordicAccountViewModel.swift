@@ -31,6 +31,7 @@ final class NordicAccountViewModel {
         defer { isSigningIn = false }
         do {
             _ = try await repository.obtainIdentity()
+            NordicAnalytics.logEvent(CloudSignInEvent())
         } catch NordicIdentityError.cancelled {
         } catch {
             errorMessage = error.localizedDescription
