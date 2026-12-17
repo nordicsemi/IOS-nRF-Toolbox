@@ -160,6 +160,7 @@ struct DeviceScreen: View {
             // }
             // crashes.deviceConnected(identifiers: crashIdentifiers, cloud: cloudViewModel)
             if deviceViewModel.supportsSMP {
+                ota.onSMPProfileResolved = { [weak deviceViewModel] in deviceViewModel?.logSMPProfile(otaSupported: $0) }
                 ota.autoCheck(peripheral: deviceViewModel.id)
             }
         }

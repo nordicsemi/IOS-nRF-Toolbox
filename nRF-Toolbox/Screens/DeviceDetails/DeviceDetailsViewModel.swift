@@ -89,6 +89,13 @@ final class DeviceDetailsViewModel {
     var isManualReconnect: Bool = false
     var validatesAdvertisedServices: Bool = true
     var previouslySupportedSMP: Bool = false
+    private var hasLoggedSMPProfile = false
+    
+    func logSMPProfile(otaSupported: Bool) {
+        guard !hasLoggedSMPProfile else { return }
+        hasLoggedSMPProfile = true
+        NordicAnalytics.logEvent(ProfileConnectedEvent(dfuType: .smp, otaSupported: otaSupported))
+    }
 
     // MARK: init
     
@@ -197,6 +204,7 @@ extension DeviceDetailsViewModel {
 
             discoveredServices = try await peripheral.discoverServices(serviceUUIDs: nil).firstValue
             try Task.checkCancellation()
+            hasLoggedSMPProfile = false
             discoveredServiceBadges = discoveredServices.compactMap { Service.extendedFind(by: $0.uuid.uuidString) }
 
             let ids = device.services.map { $0.uuid }.filter { $0.isSupported() }

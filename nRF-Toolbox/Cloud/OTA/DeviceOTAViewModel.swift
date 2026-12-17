@@ -56,7 +56,7 @@ final class DeviceOTAViewModel: NSObject {
     @ObservationIgnored private var pendingRelease: LatestReleaseInfo?
     @ObservationIgnored private var currentPeripheral: UUID?
     @ObservationIgnored private var hasAutoChecked = false
-    @ObservationIgnored private var hasLoggedSMPProfile = false
+    @ObservationIgnored var onSMPProfileResolved: ((Bool) -> Void)?
     @ObservationIgnored private let otaManager = OTAManager()
     @ObservationIgnored private let log = NordicLog.cloud("DeviceOTAViewModel")
 
@@ -73,12 +73,6 @@ final class DeviceOTAViewModel: NSObject {
         task = Task { [weak self] in
             await self?.performCheck(peripheral: identifier)
         }
-    }
-
-    private func logSMPProfile(otaSupported: Bool) {
-        guard !hasLoggedSMPProfile else { return }
-        hasLoggedSMPProfile = true
-        NordicAnalytics.logEvent(ProfileConnectedEvent(dfuType: .smp, otaSupported: otaSupported))
     }
 
     func install(_ release: LatestReleaseInfo) {
@@ -113,13 +107,13 @@ final class DeviceOTAViewModel: NSObject {
         do {
             log.info("Reading device info")
             deviceInfo = try await otaManager.getDeviceInfoToken(via: transport)
-            logSMPProfile(otaSupported: true)
+            onSMPProfileResolved?(true)
         } catch is CancellationError {
             state = .idle
             return
         } catch {
             log.error("Reading device info from Memfault Group failed: \(error.localizedDescription)")
-            logSMPProfile(otaSupported: false)
+            onSMPProfileResolved?(false)
             await fallBackToImageList(transport: transport, error: error)
             return
         }
