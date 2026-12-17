@@ -25,7 +25,10 @@ struct OTASection: View {
             updatedToVersion: viewModel.updatedToVersion,
             lastCheckedDate: showsLastCheckedDate ? viewModel.lastCheckedDate : nil,
             isConnected: isConnected,
-            onCheck: { viewModel.checkForUpdate(peripheral: peripheral) },
+            onCheck: {
+                NordicAnalytics.logEvent(OTACheckEvent(supported: true))
+                viewModel.checkForUpdate(peripheral: peripheral)
+            },
             onInstall: { viewModel.install($0) },
             onCancel: { viewModel.cancel() }
         )
@@ -87,6 +90,7 @@ struct OTAContent: View {
             checkButton(title: "Check for Updates", prominent: false)
         case .manualUpdate:
             CloudSecondaryButton(title: "Check for Updates", systemImage: "arrow.clockwise", tint: .indigo) {
+                NordicAnalytics.logEvent(OTACheckEvent(supported: false))
                 showsManualUpdateDialog = true
             }
             .disabled(!isConnected)

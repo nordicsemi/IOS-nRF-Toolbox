@@ -40,6 +40,10 @@ class AnalyticsHelper {
             NordicAnalytics.logEvent(ProfileConnectedEvent(profile: .uart))
         case .deviceInformation:
             NordicAnalytics.logEvent(ProfileConnectedEvent(profile: .dis))
+        case .legacyDFU:
+            NordicAnalytics.logEvent(ProfileConnectedEvent(dfuType: .legacy))
+        case .secureDFU, .experimentalButtonlessDFU:
+            NordicAnalytics.logEvent(ProfileConnectedEvent(dfuType: .secure))
         default:
             break
         }

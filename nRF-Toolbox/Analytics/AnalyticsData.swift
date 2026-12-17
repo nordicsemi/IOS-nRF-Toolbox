@@ -29,6 +29,19 @@ enum Profile: String {
     case uart = "UART"
     case mds = "MDS"
     case dis = "Device Information"
+    case dfu = "DFU"
+}
+
+enum DFUType: String {
+    case secure = "SECURE_DFU"
+    case legacy = "LEGACY_DFU"
+    case smp = "SMP"
+}
+
+enum OTAResult: String {
+    case started = "STARTED"
+    case success = "SUCCESS"
+    case failed = "FAILED"
 }
 
 enum UARTMode: String {

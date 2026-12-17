@@ -56,6 +56,7 @@ final class DeviceOTAViewModel: NSObject {
     @ObservationIgnored private var pendingRelease: LatestReleaseInfo?
     @ObservationIgnored private var currentPeripheral: UUID?
     @ObservationIgnored private var hasAutoChecked = false
+    @ObservationIgnored private var hasLoggedSMPProfile = false
     @ObservationIgnored private let otaManager = OTAManager()
     @ObservationIgnored private let log = NordicLog.cloud("DeviceOTAViewModel")
 
@@ -74,8 +75,15 @@ final class DeviceOTAViewModel: NSObject {
         }
     }
 
+    private func logSMPProfile(otaSupported: Bool) {
+        guard !hasLoggedSMPProfile else { return }
+        hasLoggedSMPProfile = true
+        NordicAnalytics.logEvent(ProfileConnectedEvent(dfuType: .smp, otaSupported: otaSupported))
+    }
+
     func install(_ release: LatestReleaseInfo) {
         guard !isBusy, let transport else { return }
+        NordicAnalytics.logEvent(OTAUpdateEvent(result: .started))
         pendingRelease = release
         state = .downloading(release)
         task = Task { [weak self] in
@@ -105,11 +113,13 @@ final class DeviceOTAViewModel: NSObject {
         do {
             log.info("Reading device info")
             deviceInfo = try await otaManager.getDeviceInfoToken(via: transport)
+            logSMPProfile(otaSupported: true)
         } catch is CancellationError {
             state = .idle
             return
         } catch {
             log.error("Reading device info from Memfault Group failed: \(error.localizedDescription)")
+            logSMPProfile(otaSupported: false)
             await fallBackToImageList(transport: transport, error: error)
             return
         }
@@ -170,6 +180,7 @@ final class DeviceOTAViewModel: NSObject {
             state = .idle
         } catch {
             log.error("Installing update failed: \(error.localizedDescription)")
+            NordicAnalytics.logEvent(OTAUpdateEvent(result: .failed))
             state = .failed(error.localizedDescription)
         }
     }
@@ -188,8 +199,10 @@ final class DeviceOTAViewModel: NSObject {
                 log.info("Re-reading firmware version after the update failed (attempt \(attempt)). Retrying.")
                 continue
             }
+            NordicAnalytics.logEvent(OTAUpdateEvent(result: .success))
             return
         }
+        NordicAnalytics.logEvent(OTAUpdateEvent(result: .failed))
     }
 
     private func finish(_ newState: State) {
@@ -227,6 +240,7 @@ extension DeviceOTAViewModel: FirmwareUpgradeDelegate {
 
     nonisolated func upgradeDidFail(inState state: FirmwareUpgradeState, with error: Error) {
         Task { @MainActor in
+            NordicAnalytics.logEvent(OTAUpdateEvent(result: .failed))
             finish(.failed(error.localizedDescription))
         }
     }

@@ -35,6 +35,35 @@ class ProfileConnectedEvent : AnalyticsEvent {
     init(profile: Profile) {
         super.init(name: "PROFILE_CONNECTED", parameters: ["PROFILE_NAME" : profile.rawValue])
     }
+    
+    init(dfuType: DFUType, otaSupported: Bool? = nil) {
+        var parameters: [String : Any] = ["PROFILE_NAME" : Profile.dfu.rawValue, "DFU_TYPE" : dfuType.rawValue]
+        if let otaSupported {
+            parameters["OTA_SUPPORTED"] = otaSupported
+        }
+        super.init(name: "PROFILE_CONNECTED", parameters: parameters)
+    }
+}
+
+class OTACheckEvent : AnalyticsEvent {
+    
+    init(supported: Bool) {
+        super.init(name: "OTA_CHECK", parameters: ["SUPPORTED" : supported])
+    }
+}
+
+class OTAUpdateEvent : AnalyticsEvent {
+    
+    init(result: OTAResult) {
+        super.init(name: "OTA_UPDATE", parameters: ["RESULT" : result.rawValue])
+    }
+}
+
+class OTARestoreEvent : AnalyticsEvent {
+    
+    init(result: OTAResult) {
+        super.init(name: "OTA_RESTORE", parameters: ["RESULT" : result.rawValue])
+    }
 }
 
 class UARTSendEvent : AnalyticsEvent {
