@@ -59,6 +59,7 @@ struct UARTEditPresetsView: View {
                 ForEach(sequence.indices, id: \.self) { index in
                     SequenceItemView(item: $sequence[index])
                 }
+                .onDelete { sequence.remove(atOffsets: $0) }
                 Button {
                     sequence.append(.delay(1))
                 } label: {

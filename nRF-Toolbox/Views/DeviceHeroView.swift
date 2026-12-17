@@ -37,12 +37,6 @@ struct DeviceHeroView: View {
                         .lineLimit(1)
                 }
             }
-
-            if signal.count > 1 {
-                SignalCurve(values: signal, tint: appearance.color.mix(with: .nordicGlow, by: 0.5))
-                    .frame(height: 120)
-                    .padding(.top, 4)
-            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
@@ -164,48 +158,5 @@ struct StatStrip: View {
                 .overlay(Capsule(style: .continuous).strokeBorder(Color.glassStroke, lineWidth: 0.75))
         }
         .animation(.snappy, value: items.map(\.value))
-    }
-}
-
-struct SignalCurve: View {
-
-    let values: [Double]
-    var tint: Color = .nordicGlow
-
-    private var range: ClosedRange<Double> {
-        let lo = (values.min() ?? -100) - 4
-        let hi = (values.max() ?? -40) + 4
-        return lo...max(hi, lo + 8)
-    }
-
-    var body: some View {
-        VStack(spacing: 6) {
-            GeometryReader { proxy in
-                let rect = CGRect(origin: .zero, size: proxy.size).insetBy(dx: 0, dy: 8)
-                let points = GlowCurve.points(values, range: range, in: rect)
-                ZStack(alignment: .topLeading) {
-                    GlowCurveView(values: values, range: range, tint: tint)
-                    if let peakIndex = values.indices.max(by: { values[$0] < values[$1] }), points.indices.contains(peakIndex), peakIndex < values.count - 3 {
-                        VStack(spacing: 0) {
-                            Text("\(Int(values[peakIndex]))")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.white)
-                            Text("peak")
-                                .font(.caption2)
-                                .foregroundStyle(Color.inkMuted)
-                        }
-                        .position(x: points[peakIndex].x, y: max(points[peakIndex].y - 22, 10))
-                    }
-                }
-            }
-
-            HStack {
-                SilkscreenLabel(text: "RSSI · last \(values.count) s")
-                Spacer()
-                if let last = values.last {
-                    SilkscreenLabel(text: "\(Int(last)) dBm", tint: tint)
-                }
-            }
-        }
     }
 }

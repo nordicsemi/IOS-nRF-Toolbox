@@ -51,9 +51,6 @@ struct AboutView: View {
                         Text("Version \(Constant.appVersion(forBundleWithClass: DeviceDetailsViewModel.self))")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Color.inkMuted)
-                        
-                        SilkscreenLabel(text: "Nordic Semiconductor ASA · Trondheim")
-                            .padding(.top, 6)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -77,6 +74,7 @@ struct AboutView: View {
                 • LED and Button Service
                 • Battery Level
                 • Throughput
+                • nRF Cloud OTA
                 """)
                 .font(.callout)
                 .foregroundStyle(Color.white.opacity(0.88))

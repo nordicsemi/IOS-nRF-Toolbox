@@ -65,9 +65,6 @@ struct SidebarHeroView: View {
             .padding(.top, 10)
             .padding(.horizontal, 24)
             .accessibilityIdentifier("scannerButton")
-
-            SilkscreenLabel(text: "Nordic Semiconductor · nRF Toolbox")
-                .padding(.top, 8)
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 6)

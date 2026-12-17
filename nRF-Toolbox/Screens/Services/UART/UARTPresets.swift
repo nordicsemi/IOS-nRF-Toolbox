@@ -76,7 +76,7 @@ struct UARTPreset: Identifiable, Codable, Hashable, Equatable {
     // MARK: init
     
     init(_ id: Int, command: String = "", symbol: String = "e.circle", eol: EndOfLine = .CRLF) {
-        self.init(id, data: command.isEmpty ? nil : Data(command.appending(eol.rawValue).utf8), symbol: symbol, eol: eol, type: .text)
+        self.init(id, data: command.isEmpty ? nil : Data(Self.applyEOL(command, eol: eol).utf8), symbol: symbol, eol: eol, type: .text)
     }
     
     init(_ id: Int, data: Data?, symbol: String, eol: EndOfLine, type: CommandType) {
@@ -88,6 +88,18 @@ struct UARTPreset: Identifiable, Codable, Hashable, Equatable {
     }
     
     // MARK: API
+    
+    static func applyEOL(_ text: String, eol: EndOfLine) -> String {
+        text.replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\n", with: eol.rawValue)
+    }
+    
+    func editableText() -> String? {
+        guard let data, let text = String(data: data, encoding: .utf8) else { return nil }
+        guard eol != .none else { return text }
+        return text.replacingOccurrences(of: eol.rawValue, with: "\n")
+    }
     
     func toString() -> String? {
         guard let data else { return nil }

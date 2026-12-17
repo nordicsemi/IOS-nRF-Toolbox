@@ -46,7 +46,7 @@ struct InspectorScreen: View {
         List {
             Group {
             Section {
-                InspectorHeader(name: device.name ?? "Unnamed Device", uuid: device.id.uuidString, isConnected: deviceIsConnected)
+                InspectorHeader(name: device.name ?? "Unnamed Device", isConnected: deviceIsConnected)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
             }
@@ -110,7 +110,6 @@ struct InspectorScreen: View {
 private struct InspectorHeader: View {
     
     let name: String
-    let uuid: String
     let isConnected: Bool
     
     var body: some View {
@@ -135,9 +134,6 @@ private struct InspectorHeader: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.inkMuted)
             }
-            
-            SilkscreenLabel(text: uuid)
-                .textSelection(.enabled)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 8)

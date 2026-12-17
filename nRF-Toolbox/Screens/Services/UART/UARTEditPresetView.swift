@@ -48,7 +48,7 @@ struct UARTEditPresetView: View {
     init(_ command: UARTPreset) {
         self.command = command
         self.editFormat = .text
-        self.editedPreset = command.toString() ?? ""
+        self.editedPreset = command.editableText() ?? ""
         self.editEOL = command.eol
         self.editSymbol = command.symbol
     }
@@ -63,12 +63,12 @@ struct UARTEditPresetView: View {
                                              possibleValues: Format.allCases)
                     .frame(maxWidth: 220)
                 
-                TextField("UART Command", text: $editedPreset, prompt: Text("Write command here").foregroundStyle(Color.inkFaint))
+                TextField("UART Command", text: $editedPreset, prompt: Text("Write command here").foregroundStyle(Color.inkFaint), axis: .vertical)
                     .font(.body.monospaced())
                     .foregroundStyle(.white)
                     .keyboardType(.alphabet)
                     .disableAllAutocorrections()
-                    .submitLabel(.done)
+                    .lineLimit(1...6)
             }
             
             Section {
