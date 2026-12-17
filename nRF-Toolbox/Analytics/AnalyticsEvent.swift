@@ -69,7 +69,7 @@ class OTARestoreEvent : AnalyticsEvent {
 class UARTSendEvent : AnalyticsEvent {
     
     init(mode: UARTMode) {
-        super.init(name: "UART_SEND_EVENT", parameters: ["PROFILE_NAME" : mode.rawValue])
+        super.init(name: "UART_SEND_EVENT", parameters: ["MODE" : mode.rawValue])
     }
 }
 
