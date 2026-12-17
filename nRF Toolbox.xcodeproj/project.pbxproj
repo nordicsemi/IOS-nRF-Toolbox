@@ -210,7 +210,9 @@
 		AAF272F42D9BF5F6007B63D3 /* CGMSViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF272F32D9BF5F6007B63D3 /* CGMSViewModel.swift */; };
 		AAF272F82D9C10F3007B63D3 /* CGMSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF272F72D9C10F3007B63D3 /* CGMSView.swift */; };
 		AAF7DE622CFDD4BC000A347A /* SidebarDeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF7DE612CFDD4BC000A347A /* SidebarDeviceView.swift */; };
+		BAC2D60C019E3B06550959E5 /* DFUView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408CBB60EA7842E5DBDA359B /* DFUView.swift */; };
 		C16222BEF38F6906BDBA362F /* ObservabilityViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A9CE80F9AC1E781D395DB1 /* ObservabilityViewModel.swift */; };
+		CEFD09C62870EE020722CF40 /* DFUViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D63355E6327CB3D426A0AF3 /* DFUViewModel.swift */; };
 		DA6DC8AA4037E47143718FEE /* ObservabilityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 687B91A850DB607D7A9D3C88 /* ObservabilityView.swift */; };
 /* End PBXBuildFile section */
 
@@ -290,8 +292,10 @@
 		01FB19D12AE3DB70006DAB9F /* SensorCalibrationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorCalibrationViewModel.swift; sourceTree = "<group>"; };
 		01FD68D22AE82EB90021101C /* AttributeList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributeList.swift; sourceTree = "<group>"; };
 		0BADF00D0BADF00D0BAD0001 /* ObservabilityChunksInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObservabilityChunksInfo.swift; sourceTree = "<group>"; };
+		2D63355E6327CB3D426A0AF3 /* DFUViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DFUViewModel.swift; sourceTree = "<group>"; };
 		309F08671E6D706B00B7546A /* HomeKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HomeKit.framework; path = System/Library/Frameworks/HomeKit.framework; sourceTree = SDKROOT; };
 		34795FE4995F10A42831A874 /* QuickStartViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickStartViewModel.swift; sourceTree = "<group>"; };
+		408CBB60EA7842E5DBDA359B /* DFUView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DFUView.swift; sourceTree = "<group>"; };
 		5217F3E51859EE0000F2D5BB /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		5217F3E71859EE0000F2D5BB /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		5217F3E91859EE0000F2D5BB /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
@@ -559,6 +563,7 @@
 				AA7E77E42DF0915F0091447F /* SupportedServiceViewModel.swift */,
 				8858121C6901CC592C41BAA0 /* QuickStart */,
 				EB59AE2DAAC97F6011A60B59 /* Observability */,
+				55775F6E756DE29C0CBA7C6E /* DFU */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -895,6 +900,15 @@
 				89CF4D2BA242FBAD9F6C46E9 /* Pods.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		55775F6E756DE29C0CBA7C6E /* DFU */ = {
+			isa = PBXGroup;
+			children = (
+				2D63355E6327CB3D426A0AF3 /* DFUViewModel.swift */,
+				408CBB60EA7842E5DBDA359B /* DFUView.swift */,
+			);
+			path = DFU;
 			sourceTree = "<group>";
 		};
 		8858121C6901CC592C41BAA0 /* QuickStart */ = {
@@ -1537,6 +1551,8 @@
 				01FB19D02AE3DB0D006DAB9F /* SensorCalibrationScreen.swift in Sources */,
 				54005A3DA50E16F5C1A4BD0E /* QuickStartViewModel.swift in Sources */,
 				3D1BAEBAAC4E5DC66C104ECE /* QuickStartView.swift in Sources */,
+				CEFD09C62870EE020722CF40 /* DFUViewModel.swift in Sources */,
+				BAC2D60C019E3B06550959E5 /* DFUView.swift in Sources */,
 				C16222BEF38F6906BDBA362F /* ObservabilityViewModel.swift in Sources */,
 				DA6DC8AA4037E47143718FEE /* ObservabilityView.swift in Sources */,
 				0BADF00D0BADF00D0BAD0002 /* ObservabilityChunksInfo.swift in Sources */,

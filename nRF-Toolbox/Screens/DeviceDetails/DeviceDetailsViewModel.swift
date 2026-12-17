@@ -261,6 +261,12 @@ extension DeviceDetailsViewModel {
                     viewModels.append(CGMSViewModel(peripheral: peripheral, characteristics: characteristics))
                 case .nordicsemiUART:
                     viewModels.append(UARTViewModel(peripheral: peripheral, characteristics: characteristics))
+                case .legacyDFU, .secureDFU, .experimentalButtonlessDFU:
+                    // Not supported by the app: a card points to the nRF DFU app instead. One card per kind of DFU.
+                    if let dfuService = DFUService(uuid: service.uuid),
+                       !viewModels.contains(where: { ($0 as? DFUViewModel)?.service == dfuService }) {
+                        viewModels.append(DFUViewModel(service: dfuService))
+                    }
                 case .deviceInformation:
                     deviceInfo = try await DeviceInformation(characteristics, peripheral: peripheral)
                 default:
@@ -406,6 +412,10 @@ extension CBUUID {
             "Continous Glucose"
         case .nordicsemiUART:
             "UART"
+        case .legacyDFU:
+            "Legacy DFU"
+        case .secureDFU, .experimentalButtonlessDFU:
+            "Secure DFU"
         case .deviceInformation:
             "Device Information"
         default:
@@ -428,6 +438,9 @@ extension CBUUID {
                 .glucoseService,
                 .continuousGlucoseMonitoringService,
                 .nordicsemiUART,
+                .legacyDFU,
+                .secureDFU,
+                .experimentalButtonlessDFU,
                 .deviceInformation:
             true
         default:

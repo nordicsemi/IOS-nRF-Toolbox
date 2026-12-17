@@ -60,6 +60,8 @@ struct ServiceAppearance: Equatable {
             self.init(symbol: "text.bubble.fill", color: .nordicBlue, code: "NUS")
         case is ObservabilityViewModel:
             self.init(symbol: "waveform.path.ecg", color: .nordicBlueslate.mix(with: .nordicBlue, by: 0.5), code: "MDS")
+        case is DFUViewModel:
+            self.init(symbol: "arrow.triangle.2.circlepath", color: .nordicBlue, code: "DFU")
         default:
             self = .generic
         }
