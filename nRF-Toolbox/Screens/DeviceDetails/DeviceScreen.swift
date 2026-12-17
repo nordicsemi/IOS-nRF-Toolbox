@@ -36,10 +36,13 @@ struct DeviceScreen: View {
         // @Bindable var crashes = crashes
         List {
             Group {
-            Section {
-                DeviceHeroView()
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
+            // The discovery error screen takes the hero's place, so the error is the first thing on screen.
+            if deviceViewModel.screenState != .discoveryFailed {
+                Section {
+                    DeviceHeroView()
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
+                }
             }
             
             switch deviceViewModel.screenState {
