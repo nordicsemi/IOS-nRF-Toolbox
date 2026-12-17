@@ -63,6 +63,17 @@ lane :authenticate do
   api_key
 end
 
+lane :refresh_certs do
+  api_key = authenticate
+
+  match(
+    type: "appstore",
+    api_key: api_key,
+    force: true,
+    renew_expired_certs: true,
+  )
+end
+
 def ensure_keychain(name)
   delete_keychain(
     name: name
@@ -84,10 +95,16 @@ lane :unlock_db do
 end
 
 lane :build do
+  profiles = lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING] || {}
+  
   path = build_app(
     scheme: "nRF-Toolbox",
     export_method: "app-store",
-    xcargs: SKIP_PLUGIN_VALIDATION
+    xcargs: SKIP_PLUGIN_VALIDATION,
+    export_options: {
+      signingStyle: "manual",
+      provisioningProfiles: profiles
+    }
   )
   
   path
@@ -104,9 +121,14 @@ lane :upload_testflight do
   match(
     type: "appstore",
     keychain_name: "fastlane",
+    api_key: api_key,
     keychain_password: ENV["MATCH_KEYCHAIN_PASSWORD"],
-    app_identifier: "com.nordicsemi.nRF-Toolbox",
-    readonly: true
+    app_identifier: [
+      "com.nordicsemi.nRF-Toolbox",
+      "com.nordicsemi.nRF-ToolboxTests",
+      "com.nordicsemi.nRF-ToolboxUITests",
+    ],
+    readonly: true,
   )
   
   path = build
@@ -140,9 +162,14 @@ lane :release do
   UI.message("STAGE: match")
   match(
     type: "appstore",
+    api_key: api_key,
     keychain_name: "fastlane",
     keychain_password: ENV["MATCH_KEYCHAIN_PASSWORD"],
-    app_identifier: "com.nordicsemi.nRF-Toolbox",
+    app_identifier: [
+      "com.nordicsemi.nRF-Toolbox",
+      "com.nordicsemi.nRF-ToolboxTests",
+      "com.nordicsemi.nRF-ToolboxUITests",
+    ],
     readonly: true
   )
   

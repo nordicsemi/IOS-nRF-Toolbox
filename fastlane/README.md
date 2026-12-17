@@ -37,6 +37,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 
 
+### refresh_certs
+
+```sh
+[bundle exec] fastlane refresh_certs
+```
+
+
+
 ### unlock_db
 
 ```sh
