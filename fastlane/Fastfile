@@ -95,16 +95,10 @@ lane :unlock_db do
 end
 
 lane :build do
-  profiles = lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING] || {}
-  
   path = build_app(
     scheme: "nRF-Toolbox",
     export_method: "app-store",
     xcargs: SKIP_PLUGIN_VALIDATION,
-    export_options: {
-      signingStyle: "manual",
-      provisioningProfiles: profiles
-    }
   )
   
   path
@@ -123,12 +117,8 @@ lane :upload_testflight do
     keychain_name: "fastlane",
     api_key: api_key,
     keychain_password: ENV["MATCH_KEYCHAIN_PASSWORD"],
-    app_identifier: [
-      "com.nordicsemi.nRF-Toolbox",
-      "com.nordicsemi.nRF-ToolboxTests",
-      "com.nordicsemi.nRF-ToolboxUITests",
-    ],
-    readonly: true,
+    app_identifier: "com.nordicsemi.nRF-Toolbox",
+    readonly: true
   )
   
   path = build
@@ -165,11 +155,7 @@ lane :release do
     api_key: api_key,
     keychain_name: "fastlane",
     keychain_password: ENV["MATCH_KEYCHAIN_PASSWORD"],
-    app_identifier: [
-      "com.nordicsemi.nRF-Toolbox",
-      "com.nordicsemi.nRF-ToolboxTests",
-      "com.nordicsemi.nRF-ToolboxUITests",
-    ],
+    app_identifier: "com.nordicsemi.nRF-Toolbox",
     readonly: true
   )
   
