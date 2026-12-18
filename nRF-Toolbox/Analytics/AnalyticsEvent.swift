@@ -39,7 +39,7 @@ class ProfileConnectedEvent : AnalyticsEvent {
     init(dfuType: DFUType, otaSupported: Bool? = nil) {
         var parameters: [String : Any] = ["PROFILE_NAME" : Profile.dfu.rawValue, "DFU_TYPE" : dfuType.rawValue]
         if let otaSupported {
-            parameters["OTA_SUPPORTED"] = otaSupported
+            parameters["OTA_SUPPORTED"] = otaSupported ? "TRUE" : "FALSE"
         }
         super.init(name: "PROFILE_CONNECTED", parameters: parameters)
     }
@@ -48,7 +48,7 @@ class ProfileConnectedEvent : AnalyticsEvent {
 class OTACheckEvent : AnalyticsEvent {
     
     init(supported: Bool) {
-        super.init(name: "OTA_CHECK", parameters: ["SUPPORTED" : supported])
+        super.init(name: "OTA_CHECK", parameters: ["SUPPORTED" : supported ? "TRUE" : "FALSE"])
     }
 }
 
