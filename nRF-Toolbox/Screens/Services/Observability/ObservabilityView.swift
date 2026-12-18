@@ -26,7 +26,7 @@ struct ObservabilityView: View {
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
-                SilkscreenLabel(text: "Memfault MDS · chunk relay")
+                SilkscreenLabel(text: "MDS · chunk relay")
             }
             
             Spacer(minLength: 0)

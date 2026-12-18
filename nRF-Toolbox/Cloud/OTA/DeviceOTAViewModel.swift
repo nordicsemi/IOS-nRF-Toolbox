@@ -112,7 +112,7 @@ final class DeviceOTAViewModel: NSObject {
             state = .idle
             return
         } catch {
-            log.error("Reading device info from Memfault Group failed: \(error.localizedDescription)")
+            log.error("Reading device info failed: \(error.localizedDescription)")
             onSMPProfileResolved?(false)
             await fallBackToImageList(transport: transport, error: error)
             return
